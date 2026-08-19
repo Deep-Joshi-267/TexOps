@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Package, 
   Users,
@@ -15,20 +16,29 @@ import {
 } from 'lucide-react';
 import './Sidebar.css';
 
-const Sidebar = ({ activeItem = 'Items', onSelectNav }) => {
+const Sidebar = () => {
   const [isExpanded, setIsExpanded] = useState(true);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const navItems = [
-    { id: 'Items', label: 'Items', icon: Package },
-    { id: 'Supplier List', label: 'Supplier List', icon: Users },
-    { id: 'Purchases', label: 'Purchases', icon: ShoppingCart },
-    { id: 'Raw Inventory', label: 'Raw Inventory', icon: Boxes },
-    { id: 'Processing', label: 'Processing', icon: Cpu },
-    { id: 'Processed Inventory', label: 'Processed Inventory', icon: CheckCircle2 },
+    { id: 'Items', label: 'Items', icon: Package, path: '/items' },
+    { id: 'Supplier List', label: 'Supplier List', icon: Users, path: '/suppliers' },
+    { id: 'Purchases', label: 'Purchases', icon: ShoppingCart, path: '/purchases' },
+    { id: 'Raw Inventory', label: 'Raw Inventory', icon: Boxes, path: '/raw-inventory' },
+    { id: 'Processing', label: 'Processing', icon: Cpu, path: '/processing' },
+    { id: 'Processed Inventory', label: 'Processed Inventory', icon: CheckCircle2, path: '/processed-inventory' },
   ];
 
   const toggleSidebar = () => {
     setIsExpanded(!isExpanded);
+  };
+
+  const isItemActive = (item) => {
+    if (item.path === '/items') {
+      return location.pathname === '/' || location.pathname === '/items';
+    }
+    return location.pathname.startsWith(item.path);
   };
 
   return (
@@ -59,12 +69,12 @@ const Sidebar = ({ activeItem = 'Items', onSelectNav }) => {
         <ul className="nav-list">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeItem === item.id;
+            const active = isItemActive(item);
             return (
               <li key={item.id}>
                 <button
-                  className={`nav-item ${isActive ? 'active' : ''}`}
-                  onClick={() => onSelectNav && onSelectNav(item.id)}
+                  className={`nav-item ${active ? 'active' : ''}`}
+                  onClick={() => navigate(item.path)}
                   title={!isExpanded ? item.label : undefined}
                 >
                   <div className="nav-icon-wrapper">

@@ -1,33 +1,61 @@
-import { useState } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
 import ItemsPage from './pages/ItemsPage';
 import SuppliersPage from './pages/SuppliersPage';
 import './App.css';
 
+const PlaceholderPage = ({ title }) => (
+  <div className="placeholder-page" style={{ padding: '40px', textAlign: 'center', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+    <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1e293b', marginBottom: '8px' }}>{title} Module</h2>
+    <p style={{ color: '#64748b', fontSize: '0.9rem' }}>This feature is currently under active development.</p>
+  </div>
+);
+
 function App() {
-  const [activeNav, setActiveNav] = useState('Items');
+  const location = useLocation();
 
   const getHeaderInfo = () => {
-    switch (activeNav) {
-      case 'Supplier List':
-        return {
-          title: 'Supplier Management',
-          subtitle: 'Manage yarn, fabric, and material vendor records and contact details',
-        };
-      case 'Items':
-      default:
-        return {
-          title: 'Items Management',
-          subtitle: 'Define master materials, yarn specs, and inventory reorder levels',
-        };
+    if (location.pathname.startsWith('/suppliers')) {
+      return {
+        title: 'Supplier Management',
+        subtitle: 'Manage yarn, fabric, and material vendor records and contact details',
+      };
     }
+    if (location.pathname.startsWith('/purchases')) {
+      return {
+        title: 'Purchases Management',
+        subtitle: 'Manage raw material purchasing and purchase orders',
+      };
+    }
+    if (location.pathname.startsWith('/raw-inventory')) {
+      return {
+        title: 'Raw Inventory',
+        subtitle: 'Track incoming raw yarn and fabric stock levels',
+      };
+    }
+    if (location.pathname.startsWith('/processing')) {
+      return {
+        title: 'Processing',
+        subtitle: 'Dyeing, weaving, and knitting production tracking',
+      };
+    }
+    if (location.pathname.startsWith('/processed-inventory')) {
+      return {
+        title: 'Processed Inventory',
+        subtitle: 'Finished goods and quality-inspected stock',
+      };
+    }
+    return {
+      title: 'Items Management',
+      subtitle: 'Define master materials, yarn specs, and inventory reorder levels',
+    };
   };
 
   const headerInfo = getHeaderInfo();
 
   return (
     <div className="app-container">
-      <Sidebar activeItem={activeNav} onSelectNav={setActiveNav} />
+      <Sidebar />
       <main className="main-content">
         <header className="top-header no-print">
           <div className="header-title">
@@ -36,14 +64,16 @@ function App() {
           </div>
         </header>
         <div className="content-body">
-          {activeNav === 'Items' && <ItemsPage />}
-          {activeNav === 'Supplier List' && <SuppliersPage />}
-          {activeNav !== 'Items' && activeNav !== 'Supplier List' && (
-            <div className="placeholder-page" style={{ padding: '40px', textAlign: 'center', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1e293b', marginBottom: '8px' }}>{activeNav} Module</h2>
-              <p style={{ color: '#64748b', fontSize: '0.9rem' }}>This feature is currently under active development.</p>
-            </div>
-          )}
+          <Routes>
+            <Route path="/" element={<Navigate to="/items" replace />} />
+            <Route path="/items" element={<ItemsPage />} />
+            <Route path="/suppliers" element={<SuppliersPage />} />
+            <Route path="/purchases" element={<PlaceholderPage title="Purchases" />} />
+            <Route path="/raw-inventory" element={<PlaceholderPage title="Raw Inventory" />} />
+            <Route path="/processing" element={<PlaceholderPage title="Processing" />} />
+            <Route path="/processed-inventory" element={<PlaceholderPage title="Processed Inventory" />} />
+            <Route path="*" element={<Navigate to="/items" replace />} />
+          </Routes>
         </div>
       </main>
     </div>
