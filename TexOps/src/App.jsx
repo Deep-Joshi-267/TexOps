@@ -1,5 +1,6 @@
 import React from 'react'
 import Sidebar from './components/Sidebar'
+import ItemsPage from './pages/ItemsPage'
 import './App.css'
 
 function App() {
@@ -7,14 +8,14 @@ function App() {
     <div className="app-container">
       <Sidebar />
       <main className="main-content">
-        <header className="top-header">
+        <header className="top-header no-print">
           <div className="header-title">
-            <h1>TexOps ERP Dashboard</h1>
-            <p>Textile operations management system</p>
+            <h1>Items Management</h1>
+            <p>Define master materials, yarn specs, and inventory reorder levels</p>
           </div>
         </header>
         <div className="content-body">
-          {/* Main content placeholder */}
+          <ItemsPage />
         </div>
       </main>
     </div>
