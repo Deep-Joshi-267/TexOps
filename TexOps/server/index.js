@@ -1,8 +1,10 @@
+/* global process */
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import itemsRouter from './itemsRouter.js';
 import suppliersRouter from './suppliersRouter.js';
+import rawInventoryRouter from './rawInventoryRouter.js';
 
 dotenv.config();
 
@@ -15,6 +17,7 @@ app.use(express.json());
 // Routes
 app.use('/api/items', itemsRouter);
 app.use('/api/suppliers', suppliersRouter);
+app.use('/api/raw-inventory', rawInventoryRouter);
 
 // Health check
 app.get('/api/health', (req, res) => {
