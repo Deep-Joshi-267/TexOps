@@ -15,9 +15,8 @@ import {
 } from 'lucide-react';
 import './Sidebar.css';
 
-const Sidebar = () => {
+const Sidebar = ({ activeItem = 'Items', onSelectNav }) => {
   const [isExpanded, setIsExpanded] = useState(true);
-  const [activeItem, setActiveItem] = useState('Items');
 
   const navItems = [
     { id: 'Items', label: 'Items', icon: Package },
@@ -65,7 +64,7 @@ const Sidebar = () => {
               <li key={item.id}>
                 <button
                   className={`nav-item ${isActive ? 'active' : ''}`}
-                  onClick={() => setActiveItem(item.id)}
+                  onClick={() => onSelectNav && onSelectNav(item.id)}
                   title={!isExpanded ? item.label : undefined}
                 >
                   <div className="nav-icon-wrapper">

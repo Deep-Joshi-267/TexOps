@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import itemsRouter from './itemsRouter.js';
+import suppliersRouter from './suppliersRouter.js';
 
 dotenv.config();
 
@@ -13,6 +14,7 @@ app.use(express.json());
 
 // Routes
 app.use('/api/items', itemsRouter);
+app.use('/api/suppliers', suppliersRouter);
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -21,4 +23,5 @@ app.get('/api/health', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`TexOps Express Backend running on port ${PORT}`);
+  setInterval(() => {}, 60000);
 });
