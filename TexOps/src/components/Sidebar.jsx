@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   Package, 
+  Users,
   ShoppingCart, 
   Boxes, 
   Cpu, 
@@ -20,6 +21,7 @@ const Sidebar = () => {
 
   const navItems = [
     { id: 'Items', label: 'Items', icon: Package },
+    { id: 'Supplier List', label: 'Supplier List', icon: Users },
     { id: 'Purchases', label: 'Purchases', icon: ShoppingCart },
     { id: 'Raw Inventory', label: 'Raw Inventory', icon: Boxes },
     { id: 'Processing', label: 'Processing', icon: Cpu },

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Package, 
   AlertTriangle, 
@@ -10,28 +10,39 @@ import {
   Trash2, 
   CheckCircle2,
   Box,
-  Layers
+  ChevronLeft,
+  ChevronRight,
+  X
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import ItemModal from '../components/ItemModal';
 import './ItemsPage.css';
 
 const API_BASE_URL = 'http://localhost:5000/api/items';
+const ITEMS_PER_PAGE = 15;
 
 const ItemsPage = () => {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [fetchError, setFetchError] = useState(null);
   
   // Search state with debouncing
   const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [modalApiError, setModalApiError] = useState(null);
+
+  // Print scope modal state
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [printScope, setPrintScope] = useState('current');
+  const [isPrintingAll, setIsPrintingAll] = useState(false);
 
   // Delete modal state
   const [itemToDelete, setItemToDelete] = useState(null);
@@ -46,6 +57,11 @@ const ItemsPage = () => {
     }, 3500);
   };
 
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
   // Debounce search effect (300ms)
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -57,8 +73,6 @@ const ItemsPage = () => {
   // Fetch Items from API
   const fetchItems = async (searchQuery = '') => {
     try {
-      setLoading(true);
-      setError(null);
       const url = searchQuery 
         ? `${API_BASE_URL}?search=${encodeURIComponent(searchQuery)}`
         : API_BASE_URL;
@@ -68,17 +82,49 @@ const ItemsPage = () => {
         throw new Error('Failed to fetch items');
       }
       const data = await res.json();
+      setFetchError(null);
       setItems(data);
     } catch (err) {
       console.error('Fetch items error:', err);
-      setError(err.message);
+      setFetchError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchItems(debouncedSearch);
+    let ignore = false;
+    const loadItems = async () => {
+      try {
+        const url = debouncedSearch 
+          ? `${API_BASE_URL}?search=${encodeURIComponent(debouncedSearch)}`
+          : API_BASE_URL;
+
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error('Failed to fetch items');
+        }
+        const data = await res.json();
+        if (!ignore) {
+          setFetchError(null);
+          setItems(data);
+        }
+      } catch (err) {
+        if (!ignore) {
+          console.error('Fetch items error:', err);
+          setFetchError(err.message);
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadItems();
+    return () => {
+      ignore = true;
+    };
   }, [debouncedSearch]);
 
   // Computed summary card metrics
@@ -86,6 +132,14 @@ const ItemsPage = () => {
   const reorderCount = items.filter(
     (item) => Number(item.current_stock) < Number(item.reorder_level)
   ).length;
+
+  // Pagination calculations
+  const totalPages = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
+  const indexOfLastItem = currentPage * ITEMS_PER_PAGE;
+  const indexOfFirstItem = indexOfLastItem - ITEMS_PER_PAGE;
+  const displayedItems = isPrintingAll
+    ? items
+    : items.slice(indexOfFirstItem, indexOfLastItem);
 
   // Handle Add Item Submit
   const handleCreateItem = async (formData) => {
@@ -187,9 +241,22 @@ const ItemsPage = () => {
     XLSX.writeFile(workbook, `TexOps_Items_${new Date().toISOString().split('T')[0]}.xlsx`);
   };
 
-  // Clean Print
-  const handlePrint = () => {
-    window.print();
+  // Open Print Modal
+  const handleOpenPrintModal = () => {
+    setPrintScope('current');
+    setIsPrintModalOpen(true);
+  };
+
+  // Execute Print
+  const handleExecutePrint = () => {
+    setIsPrintModalOpen(false);
+    if (printScope === 'all') {
+      setIsPrintingAll(true);
+    }
+    setTimeout(() => {
+      window.print();
+      setIsPrintingAll(false);
+    }, 150);
   };
 
   return (
@@ -199,6 +266,13 @@ const ItemsPage = () => {
         <div className={`toast-notification ${toast.type}`}>
           <CheckCircle2 size={18} />
           <span>{toast.message}</span>
+        </div>
+      )}
+
+      {fetchError && (
+        <div className="toast-notification error">
+          <AlertTriangle size={18} />
+          <span>{fetchError}</span>
         </div>
       )}
 
@@ -241,7 +315,7 @@ const ItemsPage = () => {
               type="text"
               placeholder="Search by code or name..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={handleSearchChange}
             />
           </div>
 
@@ -258,7 +332,7 @@ const ItemsPage = () => {
 
             <button 
               className="btn-action btn-outline" 
-              onClick={handlePrint}
+              onClick={handleOpenPrintModal}
               disabled={items.length === 0}
               title="Print Table"
             >
@@ -343,7 +417,7 @@ const ItemsPage = () => {
                 </tr>
               ) : (
                 // Items List
-                items.map((item) => {
+                displayedItems.map((item) => {
                   const isLowStock = Number(item.current_stock) < Number(item.reorder_level);
                   return (
                     <tr key={item.id}>
@@ -390,6 +464,48 @@ const ItemsPage = () => {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination Bar */}
+        {items.length > ITEMS_PER_PAGE && (
+          <div className="pagination-container no-print">
+            <div className="pagination-info">
+              Showing <strong>{indexOfFirstItem + 1}</strong>–<strong>{Math.min(indexOfLastItem, items.length)}</strong> of <strong>{items.length}</strong> entries
+            </div>
+            <div className="pagination-controls">
+              <button
+                className="pagination-btn nav-arrow"
+                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                disabled={currentPage === 1}
+                title="Previous Page"
+                aria-label="Previous Page"
+              >
+                <ChevronLeft size={18} />
+              </button>
+
+              <div className="page-numbers">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                  <button
+                    key={pageNum}
+                    className={`pagination-btn page-num ${currentPage === pageNum ? 'active' : ''}`}
+                    onClick={() => setCurrentPage(pageNum)}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                className="pagination-btn nav-arrow"
+                onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                disabled={currentPage === totalPages}
+                title="Next Page"
+                aria-label="Next Page"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Add Item Modal */}
@@ -442,6 +558,75 @@ const ItemsPage = () => {
                 disabled={submitting}
               >
                 {submitting ? 'Deactivating...' : 'Deactivate Item'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Print Scope Dialog */}
+      {isPrintModalOpen && (
+        <div className="modal-overlay" onClick={() => setIsPrintModalOpen(false)}>
+          <div className="modal-container print-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Print / Save PDF Options</h2>
+              <button
+                className="modal-close-btn"
+                onClick={() => setIsPrintModalOpen(false)}
+                title="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="print-dialog-content">
+              <p className="print-dialog-subtitle">Select what you would like to print:</p>
+              <div className="radio-options-group">
+                <label className={`radio-option-card ${printScope === 'current' ? 'selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="printScope"
+                    value="current"
+                    checked={printScope === 'current'}
+                    onChange={() => setPrintScope('current')}
+                  />
+                  <div className="radio-label-content">
+                    <span className="radio-title">Current Page Only</span>
+                    <span className="radio-desc">
+                      Print entries {indexOfFirstItem + 1}–{Math.min(indexOfLastItem, items.length)} ({displayedItems.length} entries)
+                    </span>
+                  </div>
+                </label>
+
+                <label className={`radio-option-card ${printScope === 'all' ? 'selected' : ''}`}>
+                  <input
+                    type="radio"
+                    name="printScope"
+                    value="all"
+                    checked={printScope === 'all'}
+                    onChange={() => setPrintScope('all')}
+                  />
+                  <div className="radio-label-content">
+                    <span className="radio-title">All Entries</span>
+                    <span className="radio-desc">
+                      Print all active items ({items.length} total entries)
+                    </span>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button
+                className="btn-secondary"
+                onClick={() => setIsPrintModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                className="btn-primary"
+                onClick={handleExecutePrint}
+              >
+                <Printer size={16} />
+                <span>Print</span>
               </button>
             </div>
           </div>
