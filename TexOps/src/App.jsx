@@ -3,6 +3,7 @@ import Sidebar from './components/Sidebar';
 import ItemsPage from './pages/ItemsPage';
 import SuppliersPage from './pages/SuppliersPage';
 import RawInventoryPage from './pages/RawInventoryPage';
+import PurchasesPage from './pages/PurchasesPage';
 import './App.css';
 
 const PlaceholderPage = ({ title }) => (
@@ -69,7 +70,7 @@ function App() {
             <Route path="/" element={<Navigate to="/items" replace />} />
             <Route path="/items" element={<ItemsPage />} />
             <Route path="/suppliers" element={<SuppliersPage />} />
-            <Route path="/purchases" element={<PlaceholderPage title="Purchases" />} />
+            <Route path="/purchases" element={<PurchasesPage />} />
             <Route path="/raw-inventory" element={<RawInventoryPage />} />
             <Route path="/processing" element={<PlaceholderPage title="Processing" />} />
             <Route path="/processed-inventory" element={<PlaceholderPage title="Processed Inventory" />} />
