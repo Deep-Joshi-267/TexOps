@@ -381,6 +381,16 @@
   color: var(--text-secondary);
 }
 
+.delete-dialog .modal-actions {
+  padding: 16px 24px 20px 24px;
+  margin-top: 0;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 .btn-danger {
   padding: 10px 18px;
   background-color: #ef4444;

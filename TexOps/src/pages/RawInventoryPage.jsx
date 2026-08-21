@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { 
   Boxes, 
-  ShoppingCart, 
+  ShoppingBag, 
   PenTool, 
   Search, 
   FileSpreadsheet, 
@@ -204,6 +204,7 @@ const RawInventoryPage = () => {
       'Supplier': row.supplier_name,
       'Unit': row.unit,
       'Quantity': Number(row.quantity).toFixed(2),
+      'Available Qty': Number(row.available_qty).toFixed(2),
       'Source': row.source === 'purchase' ? 'Purchase' : 'Manual',
       'Received Date': row.received_date ? new Date(row.received_date).toLocaleDateString() : '—',
     }));
@@ -259,27 +260,27 @@ const RawInventoryPage = () => {
       {/* Top 3 Summary Cards */}
       <div className="summary-cards-grid no-print">
         <div className="summary-card">
-          <div className="card-icon-badge purple">
+          <div className="card-icon-badge green">
             <Boxes size={22} />
           </div>
           <div className="card-info">
-            <span className="card-label">Total Raw Materials</span>
+            <span className="card-label">Raw Materials</span>
             <div className="card-value-group">
               <span className="card-value">{summary.total_raw_materials}</span>
-              <span className="card-subtitle">Active master items</span>
+              <span className="card-subtitle">Active material master items</span>
             </div>
           </div>
         </div>
 
         <div className="summary-card">
           <div className="card-icon-badge blue">
-            <ShoppingCart size={22} />
+            <ShoppingBag size={22} />
           </div>
           <div className="card-info">
-            <span className="card-label">Purchased Entries</span>
+            <span className="card-label">Purchased Stock Entries</span>
             <div className="card-value-group">
               <span className="card-value">{summary.total_purchased_entries}</span>
-              <span className="card-subtitle">From purchase orders</span>
+              <span className="card-subtitle">From received POs</span>
             </div>
           </div>
         </div>
@@ -289,7 +290,7 @@ const RawInventoryPage = () => {
             <PenTool size={22} />
           </div>
           <div className="card-info">
-            <span className="card-label">Manual Entries</span>
+            <span className="card-label">Manual Stock Entries</span>
             <div className="card-value-group">
               <span className="card-value">{summary.total_manual_entries}</span>
               <span className="card-subtitle">Manually added stock</span>
@@ -306,7 +307,7 @@ const RawInventoryPage = () => {
             <Search className="search-icon" size={18} />
             <input
               type="text"
-              placeholder="Search by name, source, supplier..."
+              placeholder="Search by material, supplier, source..."
               value={searchTerm}
               onChange={handleSearchChange}
             />
@@ -361,6 +362,7 @@ const RawInventoryPage = () => {
                 <th>Supplier</th>
                 <th>Unit</th>
                 <th className="text-right">Quantity</th>
+                <th className="text-right">Available Qty</th>
                 <th className="text-center">Source</th>
                 <th>Received Date</th>
                 <th className="text-center no-print">Actions</th>
@@ -375,6 +377,7 @@ const RawInventoryPage = () => {
                     <td><div className="skeleton-cell w-36"></div></td>
                     <td><div className="skeleton-cell w-16"></div></td>
                     <td><div className="skeleton-cell w-20 ml-auto"></div></td>
+                    <td><div className="skeleton-cell w-20 ml-auto"></div></td>
                     <td><div className="skeleton-cell w-24 mx-auto"></div></td>
                     <td><div className="skeleton-cell w-24"></div></td>
                     <td className="no-print"><div className="skeleton-cell w-16 mx-auto"></div></td>
@@ -383,7 +386,7 @@ const RawInventoryPage = () => {
               ) : inventory.length === 0 ? (
                 // Empty State
                 <tr>
-                  <td colSpan="7">
+                  <td colSpan="8">
                     <div className="empty-state-container">
                       <div className="empty-icon-badge">
                         <Boxes size={32} />
@@ -426,6 +429,9 @@ const RawInventoryPage = () => {
                       <td className="text-secondary">{row.unit}</td>
                       <td className="text-right font-mono font-semibold">
                         {Number(row.quantity).toFixed(2)}
+                      </td>
+                      <td className="text-right font-mono font-semibold text-code">
+                        {Number(row.available_qty).toFixed(2)}
                       </td>
                       <td className="text-center">
                         <span className={`source-badge ${isManual ? 'source-manual' : 'source-purchase'}`}>
