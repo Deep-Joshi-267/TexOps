@@ -6,6 +6,7 @@ import itemsRouter from './itemsRouter.js';
 import suppliersRouter from './suppliersRouter.js';
 import rawInventoryRouter from './rawInventoryRouter.js';
 import purchasesRouter from './purchasesRouter.js';
+import processedInventoryRouter from './processedInventoryRouter.js';
 
 dotenv.config();
 
@@ -20,6 +21,7 @@ app.use('/api/items', itemsRouter);
 app.use('/api/suppliers', suppliersRouter);
 app.use('/api/raw-inventory', rawInventoryRouter);
 app.use('/api/purchases', purchasesRouter);
+app.use('/api/processed-inventory', processedInventoryRouter);
 
 // Health check
 app.get('/api/health', (req, res) => {

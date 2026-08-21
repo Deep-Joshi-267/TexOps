@@ -4,6 +4,7 @@ import ItemsPage from './pages/ItemsPage';
 import SuppliersPage from './pages/SuppliersPage';
 import RawInventoryPage from './pages/RawInventoryPage';
 import PurchasesPage from './pages/PurchasesPage';
+import ProcessedInventoryPage from './pages/ProcessedInventoryPage';
 import './App.css';
 
 const PlaceholderPage = ({ title }) => (
@@ -73,7 +74,7 @@ function App() {
             <Route path="/purchases" element={<PurchasesPage />} />
             <Route path="/raw-inventory" element={<RawInventoryPage />} />
             <Route path="/processing" element={<PlaceholderPage title="Processing" />} />
-            <Route path="/processed-inventory" element={<PlaceholderPage title="Processed Inventory" />} />
+            <Route path="/processed-inventory" element={<ProcessedInventoryPage />} />
             <Route path="*" element={<Navigate to="/items" replace />} />
           </Routes>
         </div>
