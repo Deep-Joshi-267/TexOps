@@ -76,6 +76,9 @@ router.post('/', async (req, res) => {
     const validatedData = supplierSchema.parse(req.body);
     const { name, phone, email, gst_number } = validatedData;
 
+    const emailValue = email && email.trim() !== '' ? email.trim().toLowerCase() : null;
+    const gstValue = gst_number && gst_number.trim() !== '' ? gst_number.trim() : null;
+
     const insertQuery = `
       INSERT INTO suppliers (name, phone, email, gst_number)
       VALUES ($1, $2, $3, $4)
@@ -85,8 +88,8 @@ router.post('/', async (req, res) => {
     const { rows } = await pool.query(insertQuery, [
       name,
       phone,
-      email || null,
-      gst_number || null,
+      emailValue,
+      gstValue,
     ]);
 
     res.status(201).json(rows[0]);
@@ -106,6 +109,9 @@ router.put('/:id', async (req, res) => {
     const validatedData = supplierSchema.parse(req.body);
     const { name, phone, email, gst_number } = validatedData;
 
+    const emailValue = email && email.trim() !== '' ? email.trim().toLowerCase() : null;
+    const gstValue = gst_number && gst_number.trim() !== '' ? gst_number.trim() : null;
+
     const updateQuery = `
       UPDATE suppliers
       SET name = $1, phone = $2, email = $3, gst_number = $4, updated_at = now()
@@ -116,8 +122,8 @@ router.put('/:id', async (req, res) => {
     const { rows } = await pool.query(updateQuery, [
       name,
       phone,
-      email || null,
-      gst_number || null,
+      emailValue,
+      gstValue,
       id,
     ]);
 

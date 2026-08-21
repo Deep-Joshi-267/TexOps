@@ -70,7 +70,10 @@ const SupplierModal = ({
       return;
     }
 
-    onSubmit(result.data);
+    onSubmit({
+      ...result.data,
+      email: result.data.email ? result.data.email.toLowerCase() : result.data.email,
+    });
   };
 
   return (
