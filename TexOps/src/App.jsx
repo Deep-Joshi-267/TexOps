@@ -8,6 +8,13 @@ import ProcessedInventoryPage from './pages/ProcessedInventoryPage';
 import ProcessingPage from './pages/ProcessingPage';
 import './App.css';
 
+const PlaceholderPage = ({ title }) => (
+  <div className="placeholder-page" style={{ padding: '40px', textAlign: 'center', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+    <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1e293b', marginBottom: '8px' }}>{title} Module</h2>
+    <p style={{ color: '#64748b', fontSize: '0.9rem' }}>This feature is currently under active development.</p>
+  </div>
+);
+
 function App() {
   const location = useLocation();
 
@@ -42,6 +49,24 @@ function App() {
         subtitle: 'Finished goods and quality-inspected stock',
       };
     }
+    if (location.pathname.startsWith('/customers')) {
+      return {
+        title: 'Customer List',
+        subtitle: 'Manage buyer accounts, billing addresses, and contact details',
+      };
+    }
+    if (location.pathname.startsWith('/invoices')) {
+      return {
+        title: 'Invoice',
+        subtitle: 'Manage billing, sales invoices, and customer payments',
+      };
+    }
+    if (location.pathname.startsWith('/quotations')) {
+      return {
+        title: 'Quotation',
+        subtitle: 'Create, send, and manage customer price quotes and estimates',
+      };
+    }
     return {
       title: 'Items Management',
       subtitle: 'Define master materials, yarn specs, and inventory reorder levels',
@@ -69,6 +94,9 @@ function App() {
             <Route path="/raw-inventory" element={<RawInventoryPage />} />
             <Route path="/processing" element={<ProcessingPage />} />
             <Route path="/processed-inventory" element={<ProcessedInventoryPage />} />
+            <Route path="/customers" element={<PlaceholderPage title="Customer List" />} />
+            <Route path="/invoices" element={<PlaceholderPage title="Invoice" />} />
+            <Route path="/quotations" element={<PlaceholderPage title="Quotation" />} />
             <Route path="*" element={<Navigate to="/items" replace />} />
           </Routes>
         </div>

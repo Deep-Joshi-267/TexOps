@@ -7,6 +7,9 @@ import {
   Boxes, 
   Cpu, 
   CheckCircle2, 
+  UserCheck,
+  FileText,
+  FileSpreadsheet,
   ChevronLeft, 
   ChevronRight,
   Layers,
@@ -28,6 +31,9 @@ const Sidebar = () => {
     { id: 'Raw Inventory', label: 'Raw Inventory', icon: Boxes, path: '/raw-inventory' },
     { id: 'Processing', label: 'Processing', icon: Cpu, path: '/processing' },
     { id: 'Processed Inventory', label: 'Processed Inventory', icon: CheckCircle2, path: '/processed-inventory' },
+    { id: 'Customer List', label: 'Customer List', icon: UserCheck, path: '/customers' },
+    { id: 'Invoice', label: 'Invoice', icon: FileText, path: '/invoices' },
+    { id: 'Quotation', label: 'Quotation', icon: FileSpreadsheet, path: '/quotations' },
   ];
 
   const toggleSidebar = () => {
