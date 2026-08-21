@@ -30,7 +30,62 @@ router.get('/summary', async (req, res) => {
   }
 });
 
-// GET /api/raw-inventory - List raw inventory with resolved supplier name and search
+// GET /api/raw-inventory/available - Returns raw inventory rows with computed available_qty > 0
+router.get('/available', async (req, res) => {
+  try {
+    const { item_id, exclude_batch_id } = req.query;
+    const params = [];
+
+    let query = `
+      SELECT 
+        ri.id,
+        ri.item_id,
+        i.name AS item_name,
+        i.unit,
+        ri.quantity,
+        (ri.quantity - COALESCE(pbi_sum.used_qty, 0))::float AS available_qty,
+        ri.source,
+        ri.received_date,
+        COALESCE(s_direct.name, s_purchase.name, 'N/A') AS supplier_name,
+        ri.purchase_id,
+        ri.supplier_id
+      FROM raw_inventory ri
+      JOIN items i ON ri.item_id = i.id
+      LEFT JOIN suppliers s_direct ON ri.supplier_id = s_direct.id
+      LEFT JOIN purchases p ON ri.purchase_id = p.id
+      LEFT JOIN suppliers s_purchase ON p.supplier_id = s_purchase.id
+      LEFT JOIN (
+        SELECT raw_inventory_id, SUM(quantity_used) AS used_qty
+        FROM processing_batch_inputs
+    `;
+
+    if (exclude_batch_id) {
+      params.push(exclude_batch_id);
+      query += ` WHERE batch_id != $1`;
+    }
+
+    query += `
+        GROUP BY raw_inventory_id
+      ) pbi_sum ON ri.id = pbi_sum.raw_inventory_id
+      WHERE (ri.quantity - COALESCE(pbi_sum.used_qty, 0)) > 0
+    `;
+
+    if (item_id) {
+      params.push(item_id);
+      query += ` AND ri.item_id = $${params.length}`;
+    }
+
+    query += ` ORDER BY ri.id DESC`;
+
+    const { rows } = await pool.query(query, params);
+    res.json(rows);
+  } catch (error) {
+    console.error('Error fetching available raw inventory:', error);
+    res.status(500).json({ error: 'Failed to fetch available raw inventory' });
+  }
+});
+
+// GET /api/raw-inventory - List raw inventory with resolved supplier name, search, and available_qty
 router.get('/', async (req, res) => {
   try {
     const { search } = req.query;
@@ -41,6 +96,8 @@ router.get('/', async (req, res) => {
         i.name AS item_name,
         i.unit,
         ri.quantity,
+        (ri.quantity - COALESCE(pbi_sum.used_qty, 0))::float AS available_qty,
+        (COALESCE(pbi_sum.used_qty, 0) > 0) AS is_used_in_processing,
         ri.source,
         ri.received_date,
         COALESCE(s_direct.name, s_purchase.name, 'N/A') AS supplier_name,
@@ -52,6 +109,11 @@ router.get('/', async (req, res) => {
       LEFT JOIN suppliers s_direct ON ri.supplier_id = s_direct.id
       LEFT JOIN purchases p ON ri.purchase_id = p.id
       LEFT JOIN suppliers s_purchase ON p.supplier_id = s_purchase.id
+      LEFT JOIN (
+        SELECT raw_inventory_id, SUM(quantity_used) AS used_qty
+        FROM processing_batch_inputs
+        GROUP BY raw_inventory_id
+      ) pbi_sum ON ri.id = pbi_sum.raw_inventory_id
       WHERE 1=1
     `;
     const params = [];
@@ -121,6 +183,7 @@ router.post('/manual', async (req, res) => {
       item_name: itemCheck.rows[0].name,
       unit: itemCheck.rows[0].unit,
       supplier_name: supplierCheck.rows[0].name,
+      available_qty: parseFloat(newEntry.quantity),
     });
   } catch (error) {
     if (error instanceof z.ZodError) {

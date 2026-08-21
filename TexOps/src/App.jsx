@@ -5,14 +5,8 @@ import SuppliersPage from './pages/SuppliersPage';
 import RawInventoryPage from './pages/RawInventoryPage';
 import PurchasesPage from './pages/PurchasesPage';
 import ProcessedInventoryPage from './pages/ProcessedInventoryPage';
+import ProcessingPage from './pages/ProcessingPage';
 import './App.css';
-
-const PlaceholderPage = ({ title }) => (
-  <div className="placeholder-page" style={{ padding: '40px', textAlign: 'center', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-    <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1e293b', marginBottom: '8px' }}>{title} Module</h2>
-    <p style={{ color: '#64748b', fontSize: '0.9rem' }}>This feature is currently under active development.</p>
-  </div>
-);
 
 function App() {
   const location = useLocation();
@@ -73,7 +67,7 @@ function App() {
             <Route path="/suppliers" element={<SuppliersPage />} />
             <Route path="/purchases" element={<PurchasesPage />} />
             <Route path="/raw-inventory" element={<RawInventoryPage />} />
-            <Route path="/processing" element={<PlaceholderPage title="Processing" />} />
+            <Route path="/processing" element={<ProcessingPage />} />
             <Route path="/processed-inventory" element={<ProcessedInventoryPage />} />
             <Route path="*" element={<Navigate to="/items" replace />} />
           </Routes>

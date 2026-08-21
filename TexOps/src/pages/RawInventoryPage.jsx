@@ -410,6 +410,15 @@ const RawInventoryPage = () => {
                 // Inventory Rows
                 displayedInventory.map((row) => {
                   const isManual = row.source === 'manual';
+                  const isUsedInProcessing = !!row.is_used_in_processing;
+                  const isDeletable = isManual && !isUsedInProcessing;
+
+                  const getDeleteTitle = () => {
+                    if (!isManual) return 'Purchase-sourced stock entries cannot be deleted';
+                    if (isUsedInProcessing) return 'This stock entry is used in Processing and cannot be deleted';
+                    return 'Delete Manual Stock Entry';
+                  };
+
                   return (
                     <tr key={row.id}>
                       <td className="font-semibold text-primary">{row.item_name}</td>
@@ -429,14 +438,10 @@ const RawInventoryPage = () => {
                       <td className="text-center no-print">
                         <div className="row-actions">
                           <button
-                            className={`icon-btn delete-btn ${!isManual ? 'btn-disabled' : ''}`}
-                            onClick={() => isManual && setEntryToDelete(row)}
-                            disabled={!isManual}
-                            title={
-                              isManual
-                                ? 'Delete Manual Stock Entry'
-                                : 'Purchase-sourced stock entries cannot be deleted'
-                            }
+                            className={`icon-btn delete-btn ${!isDeletable ? 'btn-disabled' : ''}`}
+                            onClick={() => isDeletable && setEntryToDelete(row)}
+                            disabled={!isDeletable}
+                            title={getDeleteTitle()}
                           >
                             <Trash2 size={16} />
                           </button>
