@@ -9,6 +9,8 @@ import purchasesRouter from './purchasesRouter.js';
 import processedInventoryRouter from './processedInventoryRouter.js';
 import processingRouter from './processingRouter.js';
 import customersRouter from './customersRouter.js';
+import invoicesRouter from './invoicesRouter.js';
+import { COMPANY_DETAILS } from './config/companyDetails.js';
 
 dotenv.config();
 
@@ -26,6 +28,12 @@ app.use('/api/purchases', purchasesRouter);
 app.use('/api/processed-inventory', processedInventoryRouter);
 app.use('/api/processing-batches', processingRouter);
 app.use('/api/customers', customersRouter);
+app.use('/api/invoices', invoicesRouter);
+
+// Company Details API
+app.get('/api/company-details', (req, res) => {
+  res.json(COMPANY_DETAILS);
+});
 
 // Health check
 app.get('/api/health', (req, res) => {

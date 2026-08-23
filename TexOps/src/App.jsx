@@ -7,6 +7,8 @@ import PurchasesPage from './pages/PurchasesPage';
 import ProcessedInventoryPage from './pages/ProcessedInventoryPage';
 import ProcessingPage from './pages/ProcessingPage';
 import CustomersPage from './pages/CustomersPage';
+import InvoiceListPage from './pages/InvoiceListPage';
+import InvoiceFormPage from './pages/InvoiceFormPage';
 import './App.css';
 
 const PlaceholderPage = ({ title }) => (
@@ -96,7 +98,9 @@ function App() {
             <Route path="/processing" element={<ProcessingPage />} />
             <Route path="/processed-inventory" element={<ProcessedInventoryPage />} />
             <Route path="/customers" element={<CustomersPage />} />
-            <Route path="/invoices" element={<PlaceholderPage title="Invoice" />} />
+            <Route path="/invoices" element={<InvoiceListPage />} />
+            <Route path="/invoices/new" element={<InvoiceFormPage />} />
+            <Route path="/invoices/:id/edit" element={<InvoiceFormPage />} />
             <Route path="/quotations" element={<PlaceholderPage title="Quotation" />} />
             <Route path="*" element={<Navigate to="/items" replace />} />
           </Routes>
