@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { z } from 'zod';
 import { X, AlertCircle } from 'lucide-react';
+import CustomSelect from './common/CustomSelect';
+import CustomDatePicker from './common/CustomDatePicker';
 import './AddManualStockModal.css';
 
 const manualStockValidationSchema = z.object({
@@ -131,22 +133,18 @@ const AddManualStockModal = ({
             <label htmlFor="manual-item">
               Raw Material Item <span className="required-star">*</span>
             </label>
-            <select
+            <CustomSelect
               id="manual-item"
-              name="item_id"
               value={formData.item_id}
-              onChange={handleChange}
-              className={errors.item_id ? 'input-error' : ''}
+              onChange={(val) => handleChange({ target: { name: 'item_id', value: val } })}
+              options={items.map((item) => ({
+                value: item.id,
+                label: `${item.name} (${item.item_code}) — ${item.unit}`,
+              }))}
+              placeholder={loadingData ? 'Loading items...' : '-- Select Raw Material Item --'}
               disabled={loadingData}
-              autoFocus
-            >
-              <option value="">{loadingData ? 'Loading items...' : '-- Select Raw Material Item --'}</option>
-              {items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} ({item.item_code}) — {item.unit}
-                </option>
-              ))}
-            </select>
+              error={!!errors.item_id}
+            />
             {errors.item_id && <span className="field-error-text">{errors.item_id}</span>}
           </div>
 
@@ -155,21 +153,18 @@ const AddManualStockModal = ({
             <label htmlFor="manual-supplier">
               Supplier <span className="required-star">*</span>
             </label>
-            <select
+            <CustomSelect
               id="manual-supplier"
-              name="supplier_id"
               value={formData.supplier_id}
-              onChange={handleChange}
-              className={errors.supplier_id ? 'input-error' : ''}
+              onChange={(val) => handleChange({ target: { name: 'supplier_id', value: val } })}
+              options={suppliers.map((sup) => ({
+                value: sup.id,
+                label: `${sup.name} ${sup.phone ? `(${sup.phone})` : ''}`,
+              }))}
+              placeholder={loadingData ? 'Loading suppliers...' : '-- Select Supplier --'}
               disabled={loadingData}
-            >
-              <option value="">{loadingData ? 'Loading suppliers...' : '-- Select Supplier --'}</option>
-              {suppliers.map((sup) => (
-                <option key={sup.id} value={sup.id}>
-                  {sup.name} {sup.phone ? `(${sup.phone})` : ''}
-                </option>
-              ))}
-            </select>
+              error={!!errors.supplier_id}
+            />
             {errors.supplier_id && <span className="field-error-text">{errors.supplier_id}</span>}
           </div>
 
@@ -196,13 +191,11 @@ const AddManualStockModal = ({
             <label htmlFor="manual-date">
               Received Date <span className="required-star">*</span>
             </label>
-            <input
+            <CustomDatePicker
               id="manual-date"
-              type="date"
-              name="received_date"
               value={formData.received_date}
-              onChange={handleChange}
-              className={errors.received_date ? 'input-error' : ''}
+              onChange={(val) => handleChange({ target: { name: 'received_date', value: val } })}
+              error={!!errors.received_date}
             />
             {errors.received_date && <span className="field-error-text">{errors.received_date}</span>}
           </div>

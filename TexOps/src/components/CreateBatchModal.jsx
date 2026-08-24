@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { z } from 'zod';
 import { X, Plus, Trash2, AlertCircle } from 'lucide-react';
+import CustomSelect from './common/CustomSelect';
+import CustomDatePicker from './common/CustomDatePicker';
 import './CreateBatchModal.css';
 
 const materialRowSchema = z.object({
@@ -281,27 +283,23 @@ const CreateBatchModal = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="modal-form">
           <div className="form-row-2col">
-            {/* Output Item */}
+            {/* Output Item Dropdown */}
             <div className="form-group">
               <label htmlFor="output-item">
-                Output Item <span className="required-star">*</span>
+                Output Finished Good Item <span className="required-star">*</span>
               </label>
-              <select
+              <CustomSelect
                 id="output-item"
-                name="output_item_id"
                 value={formData.output_item_id}
-                onChange={handleFieldChange}
-                className={errors.output_item_id ? 'input-error' : ''}
+                onChange={(val) => handleFieldChange({ target: { name: 'output_item_id', value: val } })}
+                options={outputItems.map((item) => ({
+                  value: item.id,
+                  label: `${item.name} (${item.item_code}) — ${item.unit}`,
+                }))}
+                placeholder={loadingData ? 'Loading output items...' : '-- Select Finished Good --'}
                 disabled={loadingData}
-                autoFocus
-              >
-                <option value="">{loadingData ? 'Loading output items...' : '-- Select Finished Good --'}</option>
-                {outputItems.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} ({item.item_code}) — {item.unit}
-                  </option>
-                ))}
-              </select>
+                error={!!errors.output_item_id}
+              />
               {errors.output_item_id && <span className="field-error-text">{errors.output_item_id}</span>}
             </div>
 
@@ -310,13 +308,11 @@ const CreateBatchModal = ({
               <label htmlFor="batch-date">
                 Batch Date <span className="required-star">*</span>
               </label>
-              <input
+              <CustomDatePicker
                 id="batch-date"
-                type="date"
-                name="batch_date"
                 value={formData.batch_date}
-                onChange={handleFieldChange}
-                className={errors.batch_date ? 'input-error' : ''}
+                onChange={(val) => handleFieldChange({ target: { name: 'batch_date', value: val } })}
+                error={!!errors.batch_date}
               />
               {errors.batch_date && <span className="field-error-text">{errors.batch_date}</span>}
             </div>
@@ -375,22 +371,20 @@ const CreateBatchModal = ({
                     {/* Raw Material Select Dropdown */}
                     <div className="form-group flex-2">
                       <label>Raw Material <span className="required-star">*</span></label>
-                      <select
+                      <CustomSelect
                         value={matRow.raw_inventory_id}
-                        onChange={(e) => handleMaterialChange(idx, 'raw_inventory_id', e.target.value)}
-                        className={getFieldError(`materials_${idx}_raw_inventory_id`) ? 'input-error' : ''}
-                        disabled={loadingData}
-                      >
-                        <option value="">-- Select Raw Stock Entry --</option>
-                        {filteredOptions.map((opt) => {
+                        onChange={(val) => handleMaterialChange(idx, 'raw_inventory_id', val)}
+                        options={filteredOptions.map((opt) => {
                           const dynamicAvail = computeDynamicAvailable(opt.id, idx);
-                          return (
-                            <option key={opt.id} value={opt.id}>
-                              {opt.item_name} — {dynamicAvail} {opt.unit} available ({opt.source === 'purchase' ? '🔵 Purchase' : '⚪ Manual'})
-                            </option>
-                          );
+                          return {
+                            value: opt.id,
+                            label: `${opt.item_name} — ${dynamicAvail} ${opt.unit} available (${opt.source === 'purchase' ? '🔵 Purchase' : '⚪ Manual'})`,
+                          };
                         })}
-                      </select>
+                        placeholder="-- Select Raw Stock Entry --"
+                        disabled={loadingData}
+                        error={!!getFieldError(`materials_${idx}_raw_inventory_id`)}
+                      />
                       {getFieldError(`materials_${idx}_raw_inventory_id`) && (
                         <span className="field-error-text">{getFieldError(`materials_${idx}_raw_inventory_id`)}</span>
                       )}

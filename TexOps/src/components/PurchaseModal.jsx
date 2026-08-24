@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { z } from 'zod';
 import { X, AlertCircle } from 'lucide-react';
+import CustomSelect from './common/CustomSelect';
+import CustomDatePicker from './common/CustomDatePicker';
 import './PurchaseModal.css';
 
 const purchaseValidationSchema = z.object({
@@ -151,22 +153,18 @@ const PurchaseModal = ({
             <label htmlFor="purchase-item">
               Raw Material Item <span className="required-star">*</span>
             </label>
-            <select
+            <CustomSelect
               id="purchase-item"
-              name="item_id"
               value={formData.item_id}
-              onChange={handleChange}
-              className={errors.item_id ? 'input-error' : ''}
+              onChange={(val) => handleChange({ target: { name: 'item_id', value: val } })}
+              options={items.map((item) => ({
+                value: item.id,
+                label: `${item.name} (${item.item_code}) — ${item.unit}`,
+              }))}
+              placeholder={loadingData ? 'Loading items...' : '-- Select Raw Material Item --'}
               disabled={loadingData}
-              autoFocus
-            >
-              <option value="">{loadingData ? 'Loading items...' : '-- Select Raw Material Item --'}</option>
-              {items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} ({item.item_code}) — {item.unit}
-                </option>
-              ))}
-            </select>
+              error={!!errors.item_id}
+            />
             {errors.item_id && <span className="field-error-text">{errors.item_id}</span>}
           </div>
 
@@ -175,21 +173,18 @@ const PurchaseModal = ({
             <label htmlFor="purchase-supplier">
               Supplier <span className="required-star">*</span>
             </label>
-            <select
+            <CustomSelect
               id="purchase-supplier"
-              name="supplier_id"
               value={formData.supplier_id}
-              onChange={handleChange}
-              className={errors.supplier_id ? 'input-error' : ''}
+              onChange={(val) => handleChange({ target: { name: 'supplier_id', value: val } })}
+              options={suppliers.map((sup) => ({
+                value: sup.id,
+                label: `${sup.name} ${sup.phone ? `(${sup.phone})` : ''}`,
+              }))}
+              placeholder={loadingData ? 'Loading suppliers...' : '-- Select Supplier --'}
               disabled={loadingData}
-            >
-              <option value="">{loadingData ? 'Loading suppliers...' : '-- Select Supplier --'}</option>
-              {suppliers.map((sup) => (
-                <option key={sup.id} value={sup.id}>
-                  {sup.name} {sup.phone ? `(${sup.phone})` : ''}
-                </option>
-              ))}
-            </select>
+              error={!!errors.supplier_id}
+            />
             {errors.supplier_id && <span className="field-error-text">{errors.supplier_id}</span>}
           </div>
 
@@ -206,7 +201,7 @@ const PurchaseModal = ({
                 name="quantity"
                 value={formData.quantity}
                 onChange={handleChange}
-                placeholder="e.g. 100"
+                placeholder="e.g. 500"
                 className={errors.quantity ? 'input-error' : ''}
               />
               {errors.quantity && <span className="field-error-text">{errors.quantity}</span>}
@@ -223,15 +218,15 @@ const PurchaseModal = ({
                 name="unit_cost"
                 value={formData.unit_cost}
                 onChange={handleChange}
-                placeholder="e.g. 250.00"
+                placeholder="Cost per unit"
                 className={errors.unit_cost ? 'input-error' : ''}
               />
               {errors.unit_cost && <span className="field-error-text">{errors.unit_cost}</span>}
             </div>
           </div>
 
-          {/* Live Calculated Total Price Preview */}
-          <div className="total-price-preview-card">
+          {/* Total Price Preview Badge */}
+          <div className="total-preview-card">
             <span className="preview-label">Total Price Preview:</span>
             <span className="preview-value">{formatINRPreview(calculatedTotalPrice)}</span>
           </div>
@@ -241,13 +236,11 @@ const PurchaseModal = ({
             <label htmlFor="purchase-order-date">
               Order Date <span className="required-star">*</span>
             </label>
-            <input
+            <CustomDatePicker
               id="purchase-order-date"
-              type="date"
-              name="order_date"
               value={formData.order_date}
-              onChange={handleChange}
-              className={errors.order_date ? 'input-error' : ''}
+              onChange={(val) => handleChange({ target: { name: 'order_date', value: val } })}
+              error={!!errors.order_date}
             />
             {errors.order_date && <span className="field-error-text">{errors.order_date}</span>}
           </div>

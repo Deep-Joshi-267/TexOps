@@ -1,16 +1,42 @@
-# React + Vite
+# TexOps ERP - Complete Documentation
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Welcome to the **TexOps ERP** system documentation. TexOps is a full-featured Enterprise Resource Planning web application built with React, Express, Node.js, and SQLite / PostgreSQL.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 📚 Page & Module Documentation Index
 
-## React Compiler
+Comprehensive, detailed documentation guides are available for every major module and page of TexOps ERP:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| # | Page / Module | Documentation Link | Key Responsibilities |
+|---|---|---|---|
+| 1 | **Items** | [README_ITEMS.md](file:///a:/ERP/erp-project/TexOps/docs/README_ITEMS.md) | Catalog master for Raw Materials & Finished Goods, category filtering, reorder thresholds. |
+| 2 | **Supplier List** | [README_SUPPLIERS.md](file:///a:/ERP/erp-project/TexOps/docs/README_SUPPLIERS.md) | Raw material vendor directory, GSTIN tracking, spend analytics, contact management. |
+| 3 | **Purchases** | [README_PURCHASES.md](file:///a:/ERP/erp-project/TexOps/docs/README_PURCHASES.md) | Purchase order management, vendor procurement, `Draft` -> `Ordered` -> `Received` workflow, auto-stock sync. |
+| 4 | **Raw Inventory** | [README_RAW_INVENTORY.md](file:///a:/ERP/erp-project/TexOps/docs/README_RAW_INVENTORY.md) | Real-time raw material stock levels, manual adjustments, reorder alerts, transaction ledger. |
+| 5 | **Processing** | [README_PROCESSING.md](file:///a:/ERP/erp-project/TexOps/docs/README_PROCESSING.md) | Manufacturing engine, recipe creation, batch production workflow, auto raw material deduction & finished good intake. |
+| 6 | **Processed Inventory** | [README_PROCESSED_INVENTORY.md](file:///a:/ERP/erp-project/TexOps/docs/README_PROCESSED_INVENTORY.md) | Real-time finished goods stock, manual intake adjustments, sales availability monitoring. |
+| 7 | **Customer List** | [README_CUSTOMERS.md](file:///a:/ERP/erp-project/TexOps/docs/README_CUSTOMERS.md) | Client directory, GSTIN tracking, billing details, customer sales history. |
+| 8 | **Invoice** | [README_INVOICE.md](file:///a:/ERP/erp-project/TexOps/docs/README_INVOICE.md) | Sales billing form, multi-digit line items table, body portal custom popovers, Puppeteer PDF generator. |
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## 🚀 Getting Started
+
+### 1. Start Backend Server
+```bash
+node server/index.js
+```
+
+### 2. Start Frontend Dev Server
+```bash
+npm run dev
+```
+
+---
+
+## 🎨 UI Architecture & Design Features
+- **Theme Palette**: Indigo / Slate (`#6366f1` primary accent, `#0f172a` text).
+- **Body Portal Popovers**: `CustomSelect` & `CustomDatePicker` render via `React.createPortal` on `document.body` (`position: fixed`).
+- **Dynamic Cell Expansion**: Line items tables auto-expand for 20+ digit amounts with full hover highlights and native tooltip precision.
+- **Server PDF Engine**: Headless Chrome (Puppeteer) generates pixel-perfect PDF invoices with tax breakdowns and letterhead.

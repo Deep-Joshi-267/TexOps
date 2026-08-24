@@ -1,5 +1,10 @@
+.modal-container {
+  overflow: visible !important;
+}
+
 .create-batch-modal {
   max-width: 620px;
+  width: 100%;
 }
 
 .materials-section {
@@ -85,12 +90,24 @@
 .material-inputs-grid {
   display: flex;
   align-items: flex-end;
-  gap: 10px;
+  gap: 8px;
+  width: 100%;
 }
 
-.flex-1 { flex: 1; }
-.flex-2 { flex: 2; }
-.flex-small { width: 70px; }
+.flex-2 {
+  flex: 1;
+  min-width: 0;
+}
+
+.flex-1 {
+  width: 95px !important;
+  flex-shrink: 0;
+}
+
+.flex-small {
+  width: 55px !important;
+  flex-shrink: 0;
+}
 
 .remove-row-btn {
   padding: 8px;
@@ -101,6 +118,8 @@
   cursor: pointer;
   transition: all 0.2s ease;
   height: 38px;
+  width: 36px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -9,6 +9,8 @@ import {
   FileText,
   X
 } from 'lucide-react';
+import CustomSelect from '../components/common/CustomSelect';
+import CustomDatePicker from '../components/common/CustomDatePicker';
 import './InvoiceFormPage.css';
 
 const API_INVOICES_URL = 'http://localhost:5000/api/invoices';
@@ -536,19 +538,17 @@ const InvoiceFormPage = () => {
               <label htmlFor="customer-select">
                 Client Company / Customer <span className="required-star">*</span>
               </label>
-              <select
+              <CustomSelect
                 id="customer-select"
                 value={formData.customer_id}
-                onChange={handleCustomerChange}
-                className={fieldErrors.customer_id ? 'input-error' : ''}
-              >
-                <option value="">-- Select Customer --</option>
-                {customers.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} ({c.phone})
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => handleCustomerChange({ target: { value: val } })}
+                options={customers.map((c) => ({
+                  value: c.id,
+                  label: `${c.name} (${c.phone})`,
+                }))}
+                placeholder="-- Select Customer --"
+                error={!!fieldErrors.customer_id}
+              />
               {fieldErrors.customer_id && <span className="field-error-text">{fieldErrors.customer_id}</span>}
             </div>
 
@@ -645,22 +645,21 @@ const InvoiceFormPage = () => {
               <label htmlFor="inv-date">
                 Invoice Date <span className="required-star">*</span>
               </label>
-              <input
+              <CustomDatePicker
                 id="inv-date"
-                type="date"
                 value={formData.invoice_date}
-                onChange={(e) => setFormData((prev) => ({ ...prev, invoice_date: e.target.value }))}
-                className={fieldErrors.invoice_date ? 'input-error' : ''}
+                onChange={(val) => setFormData((prev) => ({ ...prev, invoice_date: val }))}
+                error={!!fieldErrors.invoice_date}
               />
             </div>
 
             <div className="form-group">
               <label htmlFor="due-date">Due Date</label>
-              <input
+              <CustomDatePicker
                 id="due-date"
-                type="date"
                 value={formData.due_date}
-                onChange={(e) => setFormData((prev) => ({ ...prev, due_date: e.target.value }))}
+                onChange={(val) => setFormData((prev) => ({ ...prev, due_date: val }))}
+                placeholder="Select due date"
               />
             </div>
           </div>
@@ -674,15 +673,14 @@ const InvoiceFormPage = () => {
             <table className="form-items-table">
               <thead>
                 <tr>
-                  <th style={{ width: '40px' }} className="text-center">No.</th>
-                  <th>Item Description</th>
-                  <th style={{ width: '90px' }}>Qty</th>
-                  <th style={{ width: '100px' }}>Rate</th>
-                  <th style={{ width: '60px' }}>Unit</th>
-                  <th style={{ width: '130px' }}>Discount</th>
-                  <th style={{ width: '110px' }} className="text-right">Amount</th>
-                  <th style={{ width: '90px' }}>HSN</th>
-                  <th style={{ width: '40px' }} className="text-center"></th>
+                  <th style={{ width: '40px', minWidth: '40px' }} className="text-center">No.</th>
+                  <th style={{ width: '280px', minWidth: '280px' }}>Item Description</th>
+                  <th style={{ width: '90px', minWidth: '90px' }}>Qty</th>
+                  <th style={{ width: '100px', minWidth: '100px' }}>Rate</th>
+                  <th style={{ width: '60px', minWidth: '60px' }}>Unit</th>
+                  <th style={{ width: '115px', minWidth: '115px' }}>Discount</th>
+                  <th style={{ width: '140px', minWidth: '140px' }} className="text-right">Amount</th>
+                  <th style={{ width: '45px', minWidth: '45px' }} className="text-center"></th>
                 </tr>
               </thead>
               <tbody>
@@ -694,23 +692,33 @@ const InvoiceFormPage = () => {
                     <tr key={idx}>
                       <td className="text-center font-mono">{idx + 1}</td>
 
-                      {/* Item Dropdown */}
+                      {/* Item Dropdown & HSN Subrow */}
                       <td>
-                        <select
+                        <CustomSelect
                           value={row.item_id}
-                          onChange={(e) => handleItemChange(idx, 'item_id', e.target.value)}
-                          className={fieldErrors[`item_${idx}_item_id`] ? 'input-error' : ''}
-                        >
-                          <option value="">-- Select Finished Good Item --</option>
-                          {finishedGoodItems.map((item) => (
-                            <option key={item.id} value={item.id}>
-                              {item.name} ({item.item_code}) — {item.current_stock || 0} {item.unit} in stock
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(val) => handleItemChange(idx, 'item_id', val)}
+                          options={finishedGoodItems.map((item) => ({
+                            value: item.id,
+                            label: `${item.name} (${item.item_code}) — ${item.current_stock || 0} ${item.unit} in stock`,
+                          }))}
+                          placeholder="-- Select Finished Good Item --"
+                          error={!!fieldErrors[`item_${idx}_item_id`]}
+                        />
                         {fieldErrors[`item_${idx}_item_id`] && (
                           <span className="field-error-text">{fieldErrors[`item_${idx}_item_id`]}</span>
                         )}
+
+                        {/* HSN Subrow underneath Item Description */}
+                        <div className="hsn-subrow">
+                          <span className="hsn-sublabel">HSN:</span>
+                          <input
+                            type="text"
+                            placeholder="HSN Code (optional)"
+                            value={row.hsn_code}
+                            onChange={(e) => handleItemChange(idx, 'hsn_code', e.target.value)}
+                            className="hsn-subinput"
+                          />
+                        </div>
                       </td>
 
                       {/* Qty */}
@@ -777,22 +785,12 @@ const InvoiceFormPage = () => {
                       </td>
 
                       {/* Calculated Amount */}
-                      <td className="text-right font-mono font-semibold">
+                      <td className="text-right font-mono font-semibold col-amount" title={formatIndianCurrency(lineAmt)}>
                         {formatIndianCurrency(lineAmt)}
                       </td>
 
-                      {/* HSN */}
-                      <td>
-                        <input
-                          type="text"
-                          placeholder="HSN"
-                          value={row.hsn_code}
-                          onChange={(e) => handleItemChange(idx, 'hsn_code', e.target.value)}
-                        />
-                      </td>
-
                       {/* Remove Row Button */}
-                      <td className="text-center">
+                      <td className="text-center col-action">
                         {formData.items.length > 1 && (
                           <button
                             type="button"

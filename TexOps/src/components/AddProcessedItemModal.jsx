@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { z } from 'zod';
 import { X, AlertCircle } from 'lucide-react';
+import CustomSelect from './common/CustomSelect';
+import CustomDatePicker from './common/CustomDatePicker';
 import './AddProcessedItemModal.css';
 
 const processedItemValidationSchema = z.object({
@@ -131,22 +133,18 @@ const AddProcessedItemModal = ({
             <label htmlFor="processed-item">
               Output Item <span className="required-star">*</span>
             </label>
-            <select
+            <CustomSelect
               id="processed-item"
-              name="item_id"
               value={formData.item_id}
-              onChange={handleItemChange}
-              className={errors.item_id ? 'input-error' : ''}
+              onChange={(val) => handleItemChange({ target: { name: 'item_id', value: val } })}
+              options={items.map((item) => ({
+                value: item.id,
+                label: `${item.name} (${item.item_code})`,
+              }))}
+              placeholder={loadingData ? 'Loading finished goods...' : '-- Select Finished Good Item --'}
               disabled={loadingData}
-              autoFocus
-            >
-              <option value="">{loadingData ? 'Loading finished goods...' : '-- Select Finished Good Item --'}</option>
-              {items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} ({item.item_code})
-                </option>
-              ))}
-            </select>
+              error={!!errors.item_id}
+            />
             {errors.item_id && <span className="field-error-text">{errors.item_id}</span>}
           </div>
 
@@ -163,7 +161,7 @@ const AddProcessedItemModal = ({
                 name="quantity"
                 value={formData.quantity}
                 onChange={handleChange}
-                placeholder="e.g. 50"
+                placeholder="Enter stock quantity (e.g. 100.00)"
                 className={errors.quantity ? 'input-error' : ''}
               />
               {errors.quantity && <span className="field-error-text">{errors.quantity}</span>}
@@ -187,13 +185,11 @@ const AddProcessedItemModal = ({
             <label htmlFor="processed-date">
               Received Date <span className="required-star">*</span>
             </label>
-            <input
+            <CustomDatePicker
               id="processed-date"
-              type="date"
-              name="received_date"
               value={formData.received_date}
-              onChange={handleChange}
-              className={errors.received_date ? 'input-error' : ''}
+              onChange={(val) => handleChange({ target: { name: 'received_date', value: val } })}
+              error={!!errors.received_date}
             />
             {errors.received_date && <span className="field-error-text">{errors.received_date}</span>}
           </div>

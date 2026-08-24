@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { z } from 'zod';
 import { X, AlertCircle } from 'lucide-react';
+import CustomSelect from './common/CustomSelect';
 import './ItemModal.css';
 
 const itemValidationSchema = z.object({
@@ -16,9 +17,20 @@ const itemValidationSchema = z.object({
     .min(0, 'Reorder level cannot be negative'),
 });
 
-const ItemModal = ({ isOpen, onClose, onSubmit, initialData = null, isSubmitting = false, apiError = null }) => {
-  if (!isOpen) return null;
+const categoryOptions = [
+  { value: 'raw_material', label: 'Raw Material' },
+  { value: 'finished_good', label: 'Finished Good' },
+];
 
+const unitOptions = [
+  { value: 'kg', label: 'kg (Kilogram)' },
+  { value: 'g', label: 'g (Gram)' },
+  { value: 'pcs', label: 'pcs (Pieces)' },
+  { value: 'meter', label: 'meter (Meters)' },
+  { value: 'box', label: 'box (Boxes)' },
+];
+
+const ItemModal = ({ isOpen, onClose, onSubmit, initialData = null, isSubmitting = false, apiError = null }) => {
   const isEdit = !!initialData;
 
   const [formData, setFormData] = useState({
@@ -30,6 +42,8 @@ const ItemModal = ({ isOpen, onClose, onSubmit, initialData = null, isSubmitting
 
   const [errors, setErrors] = useState({});
 
+  if (!isOpen) return null;
+
   const handleChange = (e) => {
     const { name, value, type } = e.target;
     setFormData((prev) => ({
@@ -37,6 +51,13 @@ const ItemModal = ({ isOpen, onClose, onSubmit, initialData = null, isSubmitting
       [name]: type === 'number' ? (value === '' ? '' : Number(value)) : value,
     }));
     // Clear error for field being edited
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: null }));
+    }
+  };
+
+  const handleCustomSelectChange = (name, val) => {
+    setFormData((prev) => ({ ...prev, [name]: val }));
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
@@ -115,35 +136,26 @@ const ItemModal = ({ isOpen, onClose, onSubmit, initialData = null, isSubmitting
           {/* Category Dropdown */}
           <div className="form-group">
             <label htmlFor="category">Category <span className="required-star">*</span></label>
-            <select
+            <CustomSelect
               id="category"
-              name="category"
               value={formData.category}
-              onChange={handleChange}
-              className={errors.category ? 'input-error' : ''}
-            >
-              <option value="raw_material">Raw Material</option>
-              <option value="finished_good">Finished Good</option>
-            </select>
+              onChange={(val) => handleCustomSelectChange('category', val)}
+              options={categoryOptions}
+              error={!!errors.category}
+            />
             {errors.category && <span className="field-error-text">{errors.category}</span>}
           </div>
 
           {/* Unit Dropdown */}
           <div className="form-group">
             <label htmlFor="unit">Unit of Measurement <span className="required-star">*</span></label>
-            <select
+            <CustomSelect
               id="unit"
-              name="unit"
               value={formData.unit}
-              onChange={handleChange}
-              className={errors.unit ? 'input-error' : ''}
-            >
-              <option value="kg">kg (Kilogram)</option>
-              <option value="g">g (Gram)</option>
-              <option value="pcs">pcs (Pieces)</option>
-              <option value="meter">meter (Meters)</option>
-              <option value="box">box (Boxes)</option>
-            </select>
+              onChange={(val) => handleCustomSelectChange('unit', val)}
+              options={unitOptions}
+              error={!!errors.unit}
+            />
             {errors.unit && <span className="field-error-text">{errors.unit}</span>}
           </div>
 

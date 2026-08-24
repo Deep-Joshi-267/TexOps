@@ -384,12 +384,6 @@ export function generateInvoiceHtml(invoice, items = []) {
               <span class="meta-label">Due Date:</span>
               <span class="meta-value">${formattedDueDate}</span>
             </div>` : ''}
-            <div class="meta-row">
-              <span class="meta-label">Payment Status:</span>
-              <span class="meta-value" style="color: ${invoice.payment_status === 'paid' ? '#059669' : '#d97706'}; font-weight: 700;">
-                ${invoice.payment_status === 'paid' ? '🟢 Paid' : '🟡 Pending'}
-              </span>
-            </div>
           </div>
         </td>
       </tr>

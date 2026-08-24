@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, CheckCircle, AlertCircle } from 'lucide-react';
+import CustomDatePicker from './common/CustomDatePicker';
 import './MarkReceivedModal.css';
 
 const MarkReceivedModal = ({
@@ -59,13 +60,10 @@ const MarkReceivedModal = ({
             <label htmlFor="receive-date">
               Received Date <span className="required-star">*</span>
             </label>
-            <input
+            <CustomDatePicker
               id="receive-date"
-              type="date"
               value={receivedDate}
-              onChange={(e) => setReceivedDate(e.target.value)}
-              required
-              autoFocus
+              onChange={(val) => setReceivedDate(val)}
             />
           </div>
 

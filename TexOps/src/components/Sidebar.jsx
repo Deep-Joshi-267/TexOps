@@ -60,7 +60,6 @@ const Sidebar = () => {
         <button 
           className="toggle-btn" 
           onClick={toggleSidebar}
-          title={isExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
           aria-label={isExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
         >
           {isExpanded ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
@@ -81,12 +80,14 @@ const Sidebar = () => {
                 <button
                   className={`nav-item ${active ? 'active' : ''}`}
                   onClick={() => navigate(item.path)}
-                  title={!isExpanded ? item.label : undefined}
                 >
                   <div className="nav-icon-wrapper">
                     <Icon size={20} />
                   </div>
                   {isExpanded && <span className="nav-label">{item.label}</span>}
+                  {!isExpanded && (
+                    <span className="sidebar-tooltip">{item.label}</span>
+                  )}
                 </button>
               </li>
             );
@@ -97,17 +98,19 @@ const Sidebar = () => {
       {/* Bottom Footer Section */}
       <div className="sidebar-footer">
         <div className="footer-nav">
-          <button className="nav-item" title={!isExpanded ? "Settings" : undefined}>
+          <button className="nav-item">
             <div className="nav-icon-wrapper">
               <Settings size={20} />
             </div>
             {isExpanded && <span className="nav-label">Settings</span>}
+            {!isExpanded && <span className="sidebar-tooltip">Settings</span>}
           </button>
-          <button className="nav-item" title={!isExpanded ? "Help Center" : undefined}>
+          <button className="nav-item">
             <div className="nav-icon-wrapper">
               <HelpCircle size={20} />
             </div>
             {isExpanded && <span className="nav-label">Help</span>}
+            {!isExpanded && <span className="sidebar-tooltip">Help</span>}
           </button>
         </div>
 
@@ -122,8 +125,9 @@ const Sidebar = () => {
               <span className="user-role">Operations Mgr</span>
             </div>
           )}
+          {!isExpanded && <span className="sidebar-tooltip">TexOps Admin</span>}
           {isExpanded && (
-            <button className="logout-btn" title="Logout">
+            <button className="logout-btn">
               <LogOut size={16} />
             </button>
           )}
