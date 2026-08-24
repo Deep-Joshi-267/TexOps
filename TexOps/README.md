@@ -18,6 +18,7 @@ Comprehensive, detailed documentation guides are available for every major modul
 | 6 | **Processed Inventory** | [README_PROCESSED_INVENTORY.md](file:///a:/ERP/erp-project/TexOps/docs/README_PROCESSED_INVENTORY.md) | Real-time finished goods stock, manual intake adjustments, sales availability monitoring. |
 | 7 | **Customer List** | [README_CUSTOMERS.md](file:///a:/ERP/erp-project/TexOps/docs/README_CUSTOMERS.md) | Client directory, GSTIN tracking, billing details, customer sales history. |
 | 8 | **Invoice** | [README_INVOICE.md](file:///a:/ERP/erp-project/TexOps/docs/README_INVOICE.md) | Sales billing form, multi-digit line items table, body portal custom popovers, Puppeteer PDF generator. |
+| 9 | **Quotation** | [README_QUOTATION.md](file:///a:/ERP/erp-project/TexOps/docs/README_QUOTATION.md) | Customer price quotes & estimates, Processed Inventory ceiling check, approval lock workflow, Puppeteer PDF generator. |
 
 ---
 

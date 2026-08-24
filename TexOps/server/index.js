@@ -10,6 +10,7 @@ import processedInventoryRouter from './processedInventoryRouter.js';
 import processingRouter from './processingRouter.js';
 import customersRouter from './customersRouter.js';
 import invoicesRouter from './invoicesRouter.js';
+import quotationsRouter from './quotationsRouter.js';
 import { COMPANY_DETAILS } from './config/companyDetails.js';
 
 dotenv.config();
@@ -29,6 +30,7 @@ app.use('/api/processed-inventory', processedInventoryRouter);
 app.use('/api/processing-batches', processingRouter);
 app.use('/api/customers', customersRouter);
 app.use('/api/invoices', invoicesRouter);
+app.use('/api/quotations', quotationsRouter);
 
 // Company Details API
 app.get('/api/company-details', (req, res) => {
