@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
+  LayoutDashboard,
   Package, 
   Users,
   ShoppingCart, 
@@ -14,7 +15,6 @@ import {
   ChevronRight,
   Layers,
   Settings,
-  HelpCircle,
   LogOut
 } from 'lucide-react';
 import './Sidebar.css';
@@ -25,6 +25,7 @@ const Sidebar = () => {
   const navigate = useNavigate();
 
   const navItems = [
+    { id: 'Dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
     { id: 'Items', label: 'Items', icon: Package, path: '/items' },
     { id: 'Supplier List', label: 'Supplier List', icon: Users, path: '/suppliers' },
     { id: 'Purchases', label: 'Purchases', icon: ShoppingCart, path: '/purchases' },
@@ -41,8 +42,8 @@ const Sidebar = () => {
   };
 
   const isItemActive = (item) => {
-    if (item.path === '/items') {
-      return location.pathname === '/' || location.pathname === '/items';
+    if (item.path === '/dashboard') {
+      return location.pathname === '/' || location.pathname === '/dashboard';
     }
     return location.pathname.startsWith(item.path);
   };
@@ -104,13 +105,6 @@ const Sidebar = () => {
             </div>
             {isExpanded && <span className="nav-label">Settings</span>}
             {!isExpanded && <span className="sidebar-tooltip">Settings</span>}
-          </button>
-          <button className="nav-item">
-            <div className="nav-icon-wrapper">
-              <HelpCircle size={20} />
-            </div>
-            {isExpanded && <span className="nav-label">Help</span>}
-            {!isExpanded && <span className="sidebar-tooltip">Help</span>}
           </button>
         </div>
 

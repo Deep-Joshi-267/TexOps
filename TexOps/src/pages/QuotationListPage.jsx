@@ -453,17 +453,28 @@ const QuotationListPage = () => {
 
       {/* Delete Confirmation Dialog */}
       {quotationToDelete && (
-        <div className="modal-backdrop">
-          <div className="modal-card dialog-card">
-            <div className="dialog-header">
-              <AlertTriangle className="text-danger" size={24} />
-              <h3>Delete Quotation?</h3>
-            </div>
-            <p className="dialog-body">
-              Delete this quotation? This cannot be undone.
-            </p>
-            <div className="dialog-actions">
+        <div className="modal-overlay" onClick={() => setQuotationToDelete(null)}>
+          <div className="modal-container delete-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Delete Quotation</h2>
               <button
+                className="modal-close-btn"
+                onClick={() => setQuotationToDelete(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="delete-dialog-content">
+              <p>
+                Delete quotation <strong>#{quotationToDelete.quotation_number}</strong>?
+              </p>
+              <p className="delete-subtext">
+                This cannot be undone.
+              </p>
+            </div>
+            <div className="modal-actions">
+              <button
+                type="button"
                 className="btn-secondary"
                 onClick={() => setQuotationToDelete(null)}
                 disabled={submitting}
@@ -471,7 +482,8 @@ const QuotationListPage = () => {
                 Cancel
               </button>
               <button
-                className="btn-danger-confirm"
+                type="button"
+                className="btn-danger"
                 onClick={confirmDelete}
                 disabled={submitting}
               >
@@ -484,17 +496,28 @@ const QuotationListPage = () => {
 
       {/* Mark Approved Confirmation Dialog */}
       {quotationToApprove && (
-        <div className="modal-backdrop">
-          <div className="modal-card dialog-card">
-            <div className="dialog-header">
-              <CheckCircle className="text-success" size={24} />
-              <h3>Approve Quotation?</h3>
-            </div>
-            <p className="dialog-body">
-              Mark Quotation #{quotationToApprove.quotation_number} as Approved? This will lock the quotation from further edits or deletion.
-            </p>
-            <div className="dialog-actions">
+        <div className="modal-overlay" onClick={() => setQuotationToApprove(null)}>
+          <div className="modal-container delete-dialog" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Mark Quotation as Approved</h2>
               <button
+                className="modal-close-btn"
+                onClick={() => setQuotationToApprove(null)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="delete-dialog-content">
+              <p>
+                Mark Quotation <strong>#{quotationToApprove.quotation_number}</strong> as Approved?
+              </p>
+              <p className="delete-subtext">
+                This will lock the quotation from further edits or deletion.
+              </p>
+            </div>
+            <div className="modal-actions">
+              <button
+                type="button"
                 className="btn-secondary"
                 onClick={() => setQuotationToApprove(null)}
                 disabled={submitting}
@@ -502,11 +525,12 @@ const QuotationListPage = () => {
                 Cancel
               </button>
               <button
-                className="btn-success-confirm"
+                type="button"
+                className="btn-primary"
                 onClick={confirmMarkApproved}
                 disabled={submitting}
               >
-                {submitting ? 'Approving...' : 'Confirm Approval'}
+                {submitting ? 'Processing...' : 'Confirm Mark as Approved'}
               </button>
             </div>
           </div>
