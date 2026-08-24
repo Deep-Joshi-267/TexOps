@@ -111,7 +111,9 @@ const CustomSelect = ({
         top: coords.openUpward ? 'auto' : `${coords.top}px`,
         bottom: coords.openUpward ? `${window.innerHeight - coords.top}px` : 'auto',
         left: `${coords.left}px`,
-        width: `${coords.width}px`,
+        minWidth: `${coords.width}px`,
+        width: 'max-content',
+        maxWidth: '420px',
         zIndex: 999999,
       }}
     >
