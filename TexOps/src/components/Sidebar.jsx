@@ -99,7 +99,10 @@ const Sidebar = () => {
       {/* Bottom Footer Section */}
       <div className="sidebar-footer">
         <div className="footer-nav">
-          <button className="nav-item">
+          <button 
+            className={`nav-item ${location.pathname.startsWith('/settings') ? 'active' : ''}`}
+            onClick={() => navigate('/settings')}
+          >
             <div className="nav-icon-wrapper">
               <Settings size={20} />
             </div>

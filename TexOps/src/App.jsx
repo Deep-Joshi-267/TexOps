@@ -12,6 +12,7 @@ import InvoiceFormPage from './pages/InvoiceFormPage';
 import QuotationListPage from './pages/QuotationListPage';
 import QuotationFormPage from './pages/QuotationFormPage';
 import DashboardPage from './pages/DashboardPage';
+import SettingsPage from './pages/SettingsPage';
 import './App.css';
 
 function App() {
@@ -72,6 +73,12 @@ function App() {
         subtitle: 'Create, send, and manage customer price quotes and estimates',
       };
     }
+    if (location.pathname.startsWith('/settings')) {
+      return {
+        title: 'Company Settings',
+        subtitle: 'Manage official business details, address, logo, and document preferences',
+      };
+    }
     return {
       title: 'Items Management',
       subtitle: 'Define master materials, yarn specs, and inventory reorder levels',
@@ -107,6 +114,7 @@ function App() {
             <Route path="/quotations" element={<QuotationListPage />} />
             <Route path="/quotations/new" element={<QuotationFormPage />} />
             <Route path="/quotations/:id/edit" element={<QuotationFormPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/items" replace />} />
           </Routes>
         </div>

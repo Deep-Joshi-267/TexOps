@@ -2,6 +2,7 @@ import express from 'express';
 import puppeteer from 'puppeteer';
 import pool from './db.js';
 import { generateQuotationHtml } from './utils/quotationPdfTemplate.js';
+import { getCompanyDetailsFromDb } from './config/companyDetails.js';
 
 const router = express.Router();
 
@@ -689,7 +690,8 @@ router.get('/:id/pdf', async (req, res) => {
       [id]
     );
 
-    const htmlContent = generateQuotationHtml(quotation, itemsResult.rows);
+    const companyDetails = await getCompanyDetailsFromDb();
+    const htmlContent = generateQuotationHtml(quotation, itemsResult.rows, companyDetails);
 
     browser = await puppeteer.launch({
       headless: 'new',

@@ -12,7 +12,7 @@ import customersRouter from './customersRouter.js';
 import invoicesRouter from './invoicesRouter.js';
 import quotationsRouter from './quotationsRouter.js';
 import dashboardRouter from './dashboardRouter.js';
-import { COMPANY_DETAILS } from './config/companyDetails.js';
+import settingsRouter, { handleGetCompanySettings, handlePutCompanySettings } from './settingsRouter.js';
 
 dotenv.config();
 
@@ -33,11 +33,10 @@ app.use('/api/customers', customersRouter);
 app.use('/api/invoices', invoicesRouter);
 app.use('/api/quotations', quotationsRouter);
 app.use('/api/dashboard', dashboardRouter);
+app.use('/api/settings', settingsRouter);
 
-// Company Details API
-app.get('/api/company-details', (req, res) => {
-  res.json(COMPANY_DETAILS);
-});
+app.get('/api/company-details', handleGetCompanySettings);
+app.put('/api/company-details', handlePutCompanySettings);
 
 // Health check
 app.get('/api/health', (req, res) => {

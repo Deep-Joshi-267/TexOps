@@ -14,7 +14,8 @@ function formatCurrency(amount) {
 /**
  * Generate PDF HTML Template string for Puppeteer Quotation
  */
-export function generateQuotationHtml(quotation, items = []) {
+export function generateQuotationHtml(quotation, items = [], companyDetails = COMPANY_DETAILS) {
+  const company = companyDetails || COMPANY_DETAILS;
   // Determine if HSN column should be visible (if at least 1 item has non-empty hsn_code)
   const hasHsn = items.some((item) => item.hsn_code && item.hsn_code.trim() !== '');
 
@@ -339,16 +340,15 @@ export function generateQuotationHtml(quotation, items = []) {
       <tr>
         <td class="header-left">
           <div class="brand-logo-badge">
-            <div class="brand-logo-icon">T</div>
-            <span class="brand-name">${COMPANY_DETAILS.name}</span>
+            ${company.logo_url ? `<img src="${company.logo_url}" alt="Logo" style="max-height: 44px; max-width: 150px; object-fit: contain;" />` : `<div class="brand-logo-icon">${(company.name || 'T').charAt(0).toUpperCase()}</div><span class="brand-name">${company.name || 'TexOps'}</span>`}
           </div>
         </td>
         <td class="header-right">
           <div class="quotation-title">QUOTATION</div>
           <div class="company-details-text">
-            <strong>${COMPANY_DETAILS.name}</strong><br>
-            ${COMPANY_DETAILS.address}<br>
-            Phone: ${COMPANY_DETAILS.phone} | Email: ${COMPANY_DETAILS.email}
+            <strong>${company.name || 'TexOps'}</strong><br>
+            ${company.address || ''}<br>
+            Phone: ${company.phone || '—'} | Email: ${company.email || '—'}
           </div>
         </td>
       </tr>

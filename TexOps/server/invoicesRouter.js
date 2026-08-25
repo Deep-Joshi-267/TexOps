@@ -3,6 +3,7 @@ import pool from './db.js';
 import { z } from 'zod';
 import puppeteer from 'puppeteer';
 import { generateInvoiceHtml } from './utils/invoicePdfTemplate.js';
+import { getCompanyDetailsFromDb } from './config/companyDetails.js';
 
 const router = express.Router();
 
@@ -556,8 +557,8 @@ router.get('/:id/pdf', async (req, res) => {
     `, [id]);
 
     const items = itemsRes.rows;
-
-    const htmlContent = generateInvoiceHtml(invoice, items);
+    const companyDetails = await getCompanyDetailsFromDb();
+    const htmlContent = generateInvoiceHtml(invoice, items, companyDetails);
 
     browser = await puppeteer.launch({
       headless: true,
