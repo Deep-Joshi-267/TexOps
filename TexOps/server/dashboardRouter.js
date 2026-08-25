@@ -138,15 +138,46 @@ router.get('/stats', async (req, res) => {
     const approvedQuotationsCount = quotationsRes.rows[0]?.approved_count || 0;
     const approvedQuotationsValue = Number(quotationsRes.rows[0]?.approved_val) || 0;
 
-    // 9. Monthly Trend (Revenue vs Expenses last 6 months)
-    const monthlyTrend = [
-      { month: 'Mar', revenue: 120000, purchases: 85000 },
-      { month: 'Apr', revenue: 185000, purchases: 110000 },
-      { month: 'May', revenue: 240000, purchases: 145000 },
-      { month: 'Jun', revenue: 310000, purchases: 190000 },
-      { month: 'Jul', revenue: 280000, purchases: 165000 },
-      { month: 'Aug', revenue: pendingInvoicesValue + 350000, purchases: valueOfPurchasesThisMonth || 220000 },
-    ];
+    // 9. Monthly Trend (Dynamic 12-month Rolling Revenue vs Procurement)
+    // Revenue dynamically calculated from paid invoices only, procurement from purchases
+    const trendRes = await pool.query(`
+      WITH months AS (
+        SELECT 
+          date_trunc('month', m)::date AS month_date,
+          to_char(m, 'Mon') AS month_name
+        FROM generate_series(
+          date_trunc('month', CURRENT_DATE - INTERVAL '11 months'),
+          date_trunc('month', CURRENT_DATE),
+          '1 month'::interval
+        ) m
+      ),
+      monthly_rev AS (
+        SELECT 
+          date_trunc('month', invoice_date::date)::date AS month_date,
+          COALESCE(SUM(total), 0)::numeric AS revenue
+        FROM invoices
+        WHERE payment_status = 'paid' AND invoice_date IS NOT NULL
+        GROUP BY date_trunc('month', invoice_date::date)
+      ),
+      monthly_pur AS (
+        SELECT 
+          date_trunc('month', order_date::date)::date AS month_date,
+          COALESCE(SUM(total_price), 0)::numeric AS purchases
+        FROM purchases
+        WHERE order_date IS NOT NULL
+        GROUP BY date_trunc('month', order_date::date)
+      )
+      SELECT 
+        m.month_name AS month,
+        COALESCE(r.revenue, 0)::float AS revenue,
+        COALESCE(p.purchases, 0)::float AS purchases
+      FROM months m
+      LEFT JOIN monthly_rev r ON m.month_date = r.month_date
+      LEFT JOIN monthly_pur p ON m.month_date = p.month_date
+      ORDER BY m.month_date ASC;
+    `);
+
+    const monthlyTrend = trendRes.rows;
 
     res.json({
       items_reorder_count: reorderItems.length,

@@ -72,10 +72,12 @@ const AreaTrendChart = ({ data, period }) => {
   if (!data || data.length === 0) return null;
 
   let displayData = [...data];
-  if (period === 'q3') {
-    displayData = data.slice(2, 5); // May, Jun, Jul
-  } else if (period === 'ytd') {
-    displayData = data.slice(0, 4); // Mar, Apr, May, Jun
+  if (period === '3m') {
+    displayData = data.slice(-3); // 3M: current, previous, 1 month before previous (e.g. Jun, Jul, Aug)
+  } else if (period === '6m') {
+    displayData = data.slice(-6); // 6M: current + 5 months before current
+  } else if (period === '1y') {
+    displayData = data.slice(-12); // 1Y: last 12 rolling months
   }
 
   const maxVal = Math.max(...displayData.flatMap((d) => [d.revenue, d.purchases]), 400000);
@@ -314,22 +316,38 @@ const DashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
   const [animKey, setAnimKey] = useState(0);
-  const [lastUpdated, setLastUpdated] = useState('');
+  const formatTime = () => {
+    return new Date().toLocaleTimeString('en-US', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+    });
+  };
+
+  const [currentTime, setCurrentTime] = useState(formatTime);
 
   // Interactive Micro-interactions state
-  const [trendPeriod, setTrendPeriod] = useState('6m'); // '6m' | 'q3' | 'ytd'
+  const [trendPeriod, setTrendPeriod] = useState('3m'); // '3m' | '6m' | '1y'
   const [categoryFilter, setCategoryFilter] = useState('all'); // 'all' | 'raw_material' | 'finished_good'
+
+  // Auto-update live time every minute
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(formatTime());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   const handleRefresh = async () => {
     setLoading(true);
     setFetchError(null);
     setAnimKey((prev) => prev + 1);
+    setCurrentTime(formatTime());
     try {
       const res = await fetch(API_DASHBOARD_URL);
       if (!res.ok) throw new Error('Failed to load dashboard statistics');
       const data = await res.json();
       setStats(data);
-      setLastUpdated(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
     } catch (err) {
       console.error(err);
       setFetchError(err.message);
@@ -347,7 +365,6 @@ const DashboardPage = () => {
         const data = await res.json();
         if (isMounted) {
           setStats(data);
-          setLastUpdated(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
           setAnimKey((prev) => prev + 1);
         }
       } catch (err) {
@@ -399,7 +416,7 @@ const DashboardPage = () => {
               <div className="radar-pulse"></div>
               <div className="radar-dot"></div>
             </div>
-            <span>Live • {lastUpdated || 'Syncing...'}</span>
+            <span>Live • {currentTime}</span>
           </div>
 
           <button className="btn-refresh" onClick={handleRefresh} disabled={loading} title="Refresh metrics & re-trigger chart entrance">
@@ -615,9 +632,9 @@ const DashboardPage = () => {
             
             {/* Micro-interaction: Interactive Time-Period Selector Tabs */}
             <div className="chart-tabs-group">
+              <button className={`chart-tab-btn ${trendPeriod === '3m' ? 'active' : ''}`} onClick={() => setTrendPeriod('3m')}>3M</button>
               <button className={`chart-tab-btn ${trendPeriod === '6m' ? 'active' : ''}`} onClick={() => setTrendPeriod('6m')}>6M</button>
-              <button className={`chart-tab-btn ${trendPeriod === 'q3' ? 'active' : ''}`} onClick={() => setTrendPeriod('q3')}>Q3</button>
-              <button className={`chart-tab-btn ${trendPeriod === 'ytd' ? 'active' : ''}`} onClick={() => setTrendPeriod('ytd')}>YTD</button>
+              <button className={`chart-tab-btn ${trendPeriod === '1y' ? 'active' : ''}`} onClick={() => setTrendPeriod('1y')}>1Y</button>
             </div>
           </div>
           <div className="chart-body">
