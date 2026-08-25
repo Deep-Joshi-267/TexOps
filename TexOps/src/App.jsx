@@ -11,14 +11,8 @@ import InvoiceListPage from './pages/InvoiceListPage';
 import InvoiceFormPage from './pages/InvoiceFormPage';
 import QuotationListPage from './pages/QuotationListPage';
 import QuotationFormPage from './pages/QuotationFormPage';
+import DashboardPage from './pages/DashboardPage';
 import './App.css';
-
-const PlaceholderPage = ({ title }) => (
-  <div className="placeholder-page" style={{ padding: '40px', textAlign: 'center', background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-    <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#1e293b', marginBottom: '8px' }}>{title} Module</h2>
-    <p style={{ color: '#64748b', fontSize: '0.9rem' }}>This feature is currently under active development.</p>
-  </div>
-);
 
 function App() {
   const location = useLocation();
@@ -98,8 +92,8 @@ function App() {
         </header>
         <div className="content-body">
           <Routes>
-            <Route path="/" element={<Navigate to="/items" replace />} />
-            <Route path="/dashboard" element={<PlaceholderPage title="Dashboard" />} />
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/items" element={<ItemsPage />} />
             <Route path="/suppliers" element={<SuppliersPage />} />
             <Route path="/purchases" element={<PurchasesPage />} />
