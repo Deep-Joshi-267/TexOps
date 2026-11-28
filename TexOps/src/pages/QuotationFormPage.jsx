@@ -13,11 +13,13 @@ import CustomSelect from '../components/common/CustomSelect';
 import CustomDatePicker from '../components/common/CustomDatePicker';
 import './QuotationFormPage.css';
 
-const API_QUOTATIONS_URL = 'http://localhost:5000/api/quotations';
-const API_CUSTOMERS_URL = 'http://localhost:5000/api/customers';
-const API_ITEMS_URL = 'http://localhost:5000/api/items?category=finished_good';
-const API_PROCESSED_INVENTORY_URL = 'http://localhost:5000/api/processed-inventory';
-const API_COMPANY_DETAILS_URL = 'http://localhost:5000/api/company-details';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_QUOTATIONS_URL = `${API_BASE}/api/quotations`;
+const API_CUSTOMERS_URL = `${API_BASE}/api/customers`;
+const API_ITEMS_URL = `${API_BASE}/api/items?category=finished_good`;
+const API_PROCESSED_INVENTORY_URL = `${API_BASE}/api/processed-inventory`;
+const API_COMPANY_DETAILS_URL = `${API_BASE}/api/company-details`;
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

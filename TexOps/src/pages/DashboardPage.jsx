@@ -18,7 +18,9 @@ import {
 } from 'lucide-react';
 import './DashboardPage.css';
 
-const API_DASHBOARD_URL = 'http://localhost:5000/api/dashboard/stats';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_DASHBOARD_URL = `${API_BASE}/api/dashboard/stats`;
 
 /**
  * Format Indian Currency ₹1,00,000.00

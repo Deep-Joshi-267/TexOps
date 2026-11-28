@@ -18,7 +18,9 @@ import * as XLSX from 'xlsx';
 import SupplierModal from '../components/SupplierModal';
 import './SuppliersPage.css';
 
-const API_BASE_URL = 'http://localhost:5000/api/suppliers';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_BASE_URL = `${API_BASE}/api/suppliers`;
 const ITEMS_PER_PAGE = 15;
 
 const SuppliersPage = () => {

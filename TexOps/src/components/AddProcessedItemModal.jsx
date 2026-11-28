@@ -5,6 +5,8 @@ import CustomSelect from './common/CustomSelect';
 import CustomDatePicker from './common/CustomDatePicker';
 import './AddProcessedItemModal.css';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
 const processedItemValidationSchema = z.object({
   item_id: z.coerce.number().positive('Please select an output item'),
   quantity: z.coerce
@@ -39,7 +41,7 @@ const AddProcessedItemModal = ({
     if (isOpen) {
       const fetchFinishedGoods = async () => {
         try {
-          const res = await fetch('http://localhost:5000/api/items?category=finished_good');
+          const res = await fetch(`${API_BASE}/api/items?category=finished_good`);
           if (!ignore && res.ok) {
             const data = await res.json();
             setItems(data);

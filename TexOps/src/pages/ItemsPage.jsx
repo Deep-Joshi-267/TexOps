@@ -18,7 +18,9 @@ import * as XLSX from 'xlsx';
 import ItemModal from '../components/ItemModal';
 import './ItemsPage.css';
 
-const API_BASE_URL = 'http://localhost:5000/api/items';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_BASE_URL = `${API_BASE}/api/items`;
 const ITEMS_PER_PAGE = 15;
 
 const ItemsPage = () => {

@@ -21,7 +21,9 @@ import CreateBatchModal from '../components/CreateBatchModal';
 import ApproveBatchModal from '../components/ApproveBatchModal';
 import './ProcessingPage.css';
 
-const API_BASE_URL = 'http://localhost:5000/api/processing-batches';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_BASE_URL = `${API_BASE}/api/processing-batches`;
 const ITEMS_PER_PAGE = 15;
 
 const ProcessingPage = () => {

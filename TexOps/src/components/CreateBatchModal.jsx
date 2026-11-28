@@ -5,6 +5,8 @@ import CustomSelect from './common/CustomSelect';
 import CustomDatePicker from './common/CustomDatePicker';
 import './CreateBatchModal.css';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
 const materialRowSchema = z.object({
   raw_inventory_id: z.coerce.number().positive('Please select a raw material'),
   quantity_used: z.coerce
@@ -54,11 +56,11 @@ const CreateBatchModal = ({
       const fetchModalData = async () => {
         try {
           const rawInvUrl = editingBatch && editingBatch.id
-            ? `http://localhost:5000/api/raw-inventory/available?exclude_batch_id=${editingBatch.id}`
-            : 'http://localhost:5000/api/raw-inventory/available';
+            ? `${API_BASE}/api/raw-inventory/available?exclude_batch_id=${editingBatch.id}`
+            : `${API_BASE}/api/raw-inventory/available`;
 
           const [itemsRes, rawInvRes] = await Promise.all([
-            fetch('http://localhost:5000/api/items?category=finished_good'),
+            fetch(`${API_BASE}/api/items?category=finished_good`),
             fetch(rawInvUrl),
           ]);
 

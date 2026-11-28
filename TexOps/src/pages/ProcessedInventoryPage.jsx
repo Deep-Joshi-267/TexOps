@@ -18,7 +18,9 @@ import * as XLSX from 'xlsx';
 import AddProcessedItemModal from '../components/AddProcessedItemModal';
 import './ProcessedInventoryPage.css';
 
-const API_BASE_URL = 'http://localhost:5000/api/processed-inventory';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_BASE_URL = `${API_BASE}/api/processed-inventory`;
 const ITEMS_PER_PAGE = 15;
 
 const ProcessedInventoryPage = () => {

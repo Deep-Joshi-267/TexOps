@@ -8,7 +8,9 @@ import {
 } from 'lucide-react';
 import './SettingsPage.css';
 
-const API_SETTINGS_URL = 'http://localhost:5000/api/company-details';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_SETTINGS_URL = `${API_BASE}/api/company-details`;
 
 const SettingsPage = () => {
   const [formData, setFormData] = useState({

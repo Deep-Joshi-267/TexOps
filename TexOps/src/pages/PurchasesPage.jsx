@@ -22,7 +22,9 @@ import PurchaseModal from '../components/PurchaseModal';
 import MarkReceivedModal from '../components/MarkReceivedModal';
 import './PurchasesPage.css';
 
-const API_BASE_URL = 'http://localhost:5000/api/purchases';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_BASE_URL = `${API_BASE}/api/purchases`;
 const ITEMS_PER_PAGE = 15;
 
 const formatINR = (amount) => {

@@ -5,6 +5,8 @@ import CustomSelect from './common/CustomSelect';
 import CustomDatePicker from './common/CustomDatePicker';
 import './AddManualStockModal.css';
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
 const manualStockValidationSchema = z.object({
   item_id: z.coerce.number().positive('Please select an item'),
   supplier_id: z.coerce.number().positive('Please select a supplier'),
@@ -42,8 +44,8 @@ const AddManualStockModal = ({
       const fetchDropdownData = async () => {
         try {
           const [itemsRes, suppliersRes] = await Promise.all([
-            fetch('http://localhost:5000/api/items?category=raw_material'),
-            fetch('http://localhost:5000/api/suppliers'),
+            fetch(`${API_BASE}/api/items?category=raw_material`),
+            fetch(`${API_BASE}/api/suppliers`),
           ]);
 
           if (!ignore) {

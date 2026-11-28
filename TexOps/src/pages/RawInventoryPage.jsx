@@ -18,7 +18,9 @@ import * as XLSX from 'xlsx';
 import AddManualStockModal from '../components/AddManualStockModal';
 import './RawInventoryPage.css';
 
-const API_BASE_URL = 'http://localhost:5000/api/raw-inventory';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_BASE_URL = `${API_BASE}/api/raw-inventory`;
 const ITEMS_PER_PAGE = 15;
 
 const RawInventoryPage = () => {

@@ -19,7 +19,9 @@ import {
 } from 'lucide-react';
 import './QuotationListPage.css';
 
-const API_BASE_URL = 'http://localhost:5000/api/quotations';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
+const API_BASE_URL = `${API_BASE}/api/quotations`;
 const ITEMS_PER_PAGE = 15;
 
 /**
