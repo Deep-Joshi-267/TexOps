@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { 
-  ArrowLeft, 
-  Plus, 
-  Trash2, 
-  AlertCircle, 
-  CheckCircle2, 
+import {
+  ArrowLeft,
+  Plus,
+  Trash2,
+  AlertCircle,
+  CheckCircle2,
   FileText,
   X
 } from 'lucide-react';
@@ -192,25 +192,25 @@ const InvoiceFormPage = () => {
               due_date: data.due_date ? new Date(data.due_date).toISOString().split('T')[0] : '',
               items: data.items && data.items.length > 0
                 ? data.items.map((i) => ({
-                    item_id: String(i.item_id),
-                    quantity: String(i.quantity),
-                    rate: String(i.rate),
-                    unit: i.unit || 'pcs',
-                    discount_type: i.discount_type || 'percent',
-                    discount_value: String(i.discount_value || '0'),
-                    hsn_code: i.hsn_code || '',
-                  }))
+                  item_id: String(i.item_id),
+                  quantity: String(i.quantity),
+                  rate: String(i.rate),
+                  unit: i.unit || 'pcs',
+                  discount_type: i.discount_type || 'percent',
+                  discount_value: String(i.discount_value || '0'),
+                  hsn_code: i.hsn_code || '',
+                }))
                 : [
-                    {
-                      item_id: '',
-                      quantity: '',
-                      rate: '',
-                      unit: 'pcs',
-                      discount_type: 'percent',
-                      discount_value: '0',
-                      hsn_code: '',
-                    },
-                  ],
+                  {
+                    item_id: '',
+                    quantity: '',
+                    rate: '',
+                    unit: 'pcs',
+                    discount_type: 'percent',
+                    discount_value: '0',
+                    hsn_code: '',
+                  },
+                ],
               show_discount: Number(data.discount_value) > 0,
               discount_type: data.discount_type || 'percent',
               discount_value: String(data.discount_value || '0'),
@@ -532,7 +532,7 @@ const InvoiceFormPage = () => {
           {/* Bill To Section */}
           <div className="bill-to-section">
             <h3 className="section-title">Bill To</h3>
-            
+
             {/* Customer Dropdown */}
             <div className="form-group mb-12">
               <label htmlFor="customer-select">
@@ -668,19 +668,19 @@ const InvoiceFormPage = () => {
         {/* Line Items Table */}
         <div className="line-items-section">
           <h3 className="section-title">Line Items</h3>
-          
+
           <div className="items-table-wrapper">
             <table className="form-items-table">
               <thead>
                 <tr>
-                  <th style={{ width: '40px', minWidth: '40px' }} className="text-center">No.</th>
-                  <th style={{ width: '280px', minWidth: '280px' }}>Item Description</th>
-                  <th style={{ width: '90px', minWidth: '90px' }}>Qty</th>
-                  <th style={{ width: '100px', minWidth: '100px' }}>Rate</th>
-                  <th style={{ width: '60px', minWidth: '60px' }}>Unit</th>
-                  <th style={{ width: '115px', minWidth: '115px' }}>Discount</th>
-                  <th style={{ width: '140px', minWidth: '140px' }} className="text-right">Amount</th>
-                  <th style={{ width: '45px', minWidth: '45px' }} className="text-center"></th>
+                  <th style={{ width: '32px', minWidth: '32px' }} className="text-center">No.</th>
+                  <th style={{ minWidth: '220px' }}>Item Description</th>
+                  <th style={{ width: '70px', minWidth: '70px' }}>Qty</th>
+                  <th style={{ width: '80px', minWidth: '80px' }}>Rate</th>
+                  <th style={{ width: '48px', minWidth: '48px' }}>Unit</th>
+                  <th style={{ width: '95px', minWidth: '95px' }}>Discount</th>
+                  <th style={{ width: '130px', minWidth: '130px' }} className="text-right">Amount</th>
+                  <th style={{ width: '40px', minWidth: '40px' }} className="text-center"></th>
                 </tr>
               </thead>
               <tbody>
@@ -785,12 +785,12 @@ const InvoiceFormPage = () => {
                       </td>
 
                       {/* Calculated Amount */}
-                      <td className="text-right font-mono font-semibold col-amount" title={formatIndianCurrency(lineAmt)}>
+                      <td className="text-right font-mono font-semibold">
                         {formatIndianCurrency(lineAmt)}
                       </td>
 
                       {/* Remove Row Button */}
-                      <td className="text-center col-action">
+                      <td className="text-center">
                         {formData.items.length > 1 && (
                           <button
                             type="button"
